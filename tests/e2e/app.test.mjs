@@ -288,3 +288,25 @@ test("historia: grupowanie wykresu po dniach, tygodniach i miesiącach", async (
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test("sterowanie ręczne: start taśmy bez programu, kroki 0,1 i duży krok", async () => {
+  const { page, ctx, errors } = await env.openApp({ settings: { spdStep: 1 } });
+  await connect(page);
+  assert.equal(await page.innerText("#spdUpBig"), "+1,0", "duży krok z ustawień");
+  await page.click("#btnBeltStart");
+  await until(page, () => window.__ble.sent.some(c => c[0] === 7));
+  await page.click("#spdUpBig"); // od 0 → 1,0 (minimum bieżni)
+  await page.click("#spdUpBig"); // 2,0
+  await page.click("#spdUp"); // 2,1
+  await page.click("#spdUp"); // 2,2
+  await page.click("#spdDown"); // 2,1
+  await until(page, () => document.getElementById("mSpeed").textContent === "2,1");
+  const speeds = (await sent(page)).filter(c => c[0] === 2).map(c => (c[1] | (c[2] << 8)) / 100);
+  assert.deepEqual(speeds, [1, 2, 2.1, 2.2, 2.1]);
+  await page.click("#incUp");
+  await until(page, () => window.__ble.sent.some(c => c[0] === 3 && c[1] === 10));
+  await page.click("#btnStop");
+  assert.equal(hex(await sent(page)).pop(), "08 01");
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

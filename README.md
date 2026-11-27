@@ -100,7 +100,9 @@ Po zakończeniu pojawia się podsumowanie: czas, dystans i kalorie.
 
 ### Sterowanie ręczne
 
-Przyciski **−/+** zmieniają prędkość (krok ustawisz w Ustawieniach) i nachylenie (o jeden poziom). **Start taśmy** i **Pauza taśmy** działają też bez programu.
+- **Prędkość:** wewnętrzne przyciski **−0,1 / +0,1** zmieniają ją o 0,1 km/h, a zewnętrzne **−0,5 / +0,5** o duży krok (domyślnie 0,5 km/h, zmienisz go w Ustawieniach).
+- **Nachylenie:** przyciski **− / +** zmieniają je o jeden poziom.
+- **Bez programu:** kliknij **Start taśmy**. Bieżnia rusza z najniższą prędkością, a dalej sterujesz przyciskami. **Pauza taśmy** i **Stop** ją zatrzymują.
 
 W trakcie programu ręczna zmiana obowiązuje do końca bieżącego odcinka. Następny odcinek ustawi swoje wartości.
 
@@ -186,7 +188,7 @@ Wpis usuniesz przyciskiem **✕** (kliknij dwa razy). Historia jest w pamięci p
 | Opóźnienie po starcie taśmy | 4 s | Czas między komendą start a ustawieniem prędkości odcinka. Bieżnia po starcie odlicza 3 s. |
 | Po zakończeniu programu | zatrzymaj taśmę | Albo „zostaw wolny marsz”: najniższa prędkość i nachylenie 0. |
 | Kąt przy najwyższym poziomie nachylenia | 6° | Służy tylko do przeliczania poziomów na %. Możesz to zmierzyć: ustaw poziom 15 i połóż telefon na pasie (iPhone: aplikacja **Miarka → Poziomica**). |
-| Krok ręcznej prędkości | 0,5 km/h | O ile zmieniają prędkość przyciski −/+. |
+| Duży krok ręcznej prędkości | 0,5 km/h | O ile zmieniają prędkość zewnętrzne przyciski (mały krok to zawsze 0,1 km/h). |
 | Sygnał dźwiękowy 3-2-1 | włączony | Krótkie sygnały przed zmianą odcinka. |
 | Komunikat głosowy | wyłączony | Odczytuje nazwę i parametry nowego odcinka po polsku. |
 

@@ -30,8 +30,11 @@ export function initTrainView(store, app) {
   $("btnPrev").onclick = () => app.previous();
   $("btnNext").onclick = () => app.skip();
   $("btnPlus").onclick = () => app.addMinute();
-  $("spdUp").onclick = () => app.changeSpeed(1);
-  $("spdDown").onclick = () => app.changeSpeed(-1);
+  const SMALL_STEP = 0.1;
+  $("spdUp").onclick = () => app.changeSpeed(SMALL_STEP);
+  $("spdDown").onclick = () => app.changeSpeed(-SMALL_STEP);
+  $("spdUpBig").onclick = () => app.changeSpeed(s().settings.spdStep);
+  $("spdDownBig").onclick = () => app.changeSpeed(-s().settings.spdStep);
   $("incUp").onclick = () => app.changeIncline(1);
   $("incDown").onclick = () => app.changeIncline(-1);
   $("btnBeltStart").onclick = () => app.beltStart();
@@ -117,6 +120,9 @@ export function initTrainView(store, app) {
     setText($("mSpeed"), fmtNum(sp));
     setText($("mIncl"), fmtLevel(inc));
     setText($("mInclX"), inc == null ? " " : describe(inc));
+    const big = fmtNum(st.settings.spdStep);
+    setText($("spdUpBig"), `+${big}`);
+    setText($("spdDownBig"), `−${big}`);
   }
 
   function renderProgramSelect(st) {

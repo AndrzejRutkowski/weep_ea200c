@@ -305,7 +305,8 @@ export function createController({ store, repo, treadmill, feedback }) {
   // ---------------------------------------------------------------- akcje: sterowanie ręczne
   const currentSpeed = () => tm.target.speed ?? tm.data.speed ?? tm.speedRange.min;
   const currentIncline = () => tm.target.incline ?? tm.data.incline ?? 0;
-  const changeSpeed = dir => tm.setSpeed(currentSpeed() + dir * state().settings.spdStep);
+  /** @param {number} delta km/h, np. +0,1 albo −0,5 */
+  const changeSpeed = delta => tm.setSpeed(currentSpeed() + delta);
   const changeIncline = dir => tm.setIncline(currentIncline() + dir * tm.inclineRange.inc);
   const beltStart = () => tm.start();
   const beltPause = () => tm.pause();

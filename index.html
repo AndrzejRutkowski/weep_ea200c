@@ -99,8 +99,22 @@
     <div class="panel">
       <h2>Sterowanie ręczne</h2>
       <div class="manual">
-        <div class="knob"><button id="spdDown">−</button><div class="val"><span id="mSpeed">–</span> <span class="hint">km/h</span></div><button id="spdUp">+</button></div>
-        <div class="knob"><button id="incDown">−</button><div class="val"><span class="hint">poz.</span> <span id="mIncl">–</span><div class="hint" id="mInclX" style="font-size:12px;font-weight:400">&nbsp;</div></div><button id="incUp">+</button></div>
+        <div class="knob speed">
+          <div class="steps">
+            <button id="spdDownBig" class="big" title="Zwolnij o duży krok">−0,5</button>
+            <button id="spdDown" title="Zwolnij o 0,1 km/h">−0,1</button>
+          </div>
+          <div class="val"><div class="lbl">Prędkość</div><span id="mSpeed">–</span> <span class="hint">km/h</span></div>
+          <div class="steps">
+            <button id="spdUp" title="Przyspiesz o 0,1 km/h">+0,1</button>
+            <button id="spdUpBig" class="big" title="Przyspiesz o duży krok">+0,5</button>
+          </div>
+        </div>
+        <div class="knob">
+          <button id="incDown" class="big" title="Nachylenie o poziom niżej">−</button>
+          <div class="val"><div class="lbl">Nachylenie</div><span class="hint">poz.</span> <span id="mIncl">–</span><div class="hint" id="mInclX" style="font-size:12px;font-weight:400">&nbsp;</div></div>
+          <button id="incUp" class="big" title="Nachylenie o poziom wyżej">+</button>
+        </div>
       </div>
       <div class="row" style="margin-top:10px">
         <button id="btnBeltStart">Start taśmy</button>
@@ -205,7 +219,7 @@
         <label class="inline">Kąt przy najwyższym poziomie nachylenia (°)
           <input id="setInclDeg" type="number" min="1" max="20" step="0.1"></label>
         <span class="hint" style="margin-top:-8px">Służy tylko do przeliczania poziomów na %. Według sklepu WEEP to 6°. Możesz to zmierzyć: ustaw najwyższy poziom i połóż telefon na pasie (iPhone: aplikacja Miarka → Poziomica).</span>
-        <label class="inline">Krok ręcznej prędkości (km/h)
+        <label class="inline">Duży krok ręcznej prędkości (km/h)
           <input id="setSpdStep" type="number" min="0.1" max="2" step="0.1"></label>
         <label class="inline"><input id="setBeep" type="checkbox"> Sygnał dźwiękowy 3-2-1 przed zmianą odcinka</label>
         <label class="inline"><input id="setVoice" type="checkbox"> Komunikat głosowy przy zmianie odcinka</label>
@@ -263,7 +277,7 @@
         <tr><td><kbd>+1 min do odcinka</kbd></td><td>Wydłuża bieżący odcinek tylko w tym treningu.</td></tr>
       </table>
       <p>Pauza i start z <b>pilota bieżni</b> też działają: strona wstrzymuje albo wznawia licznik.</p>
-      <p><b>Sterowanie ręczne:</b> przyciski <kbd>−</kbd>/<kbd>+</kbd> zmieniają prędkość i nachylenie. W trakcie programu zmiana obowiązuje do końca bieżącego odcinka.</p>
+      <p><b>Sterowanie ręczne:</b> prędkość zmieniasz o <kbd>0,1</kbd> albo o duży krok <kbd>0,5</kbd> (do zmiany w Ustawieniach), a nachylenie o jeden poziom. Bez programu kliknij <kbd>Start taśmy</kbd> i steruj przyciskami. W trakcie programu zmiana obowiązuje do końca bieżącego odcinka.</p>
     </details>
 
     <details>
@@ -307,7 +321,7 @@
         <li><b>Opóźnienie po starcie taśmy</b> (4 s): ile strona czeka po komendzie start, zanim ustawi prędkość.</li>
         <li><b>Po zakończeniu programu:</b> zatrzymaj taśmę albo zostaw wolny marsz.</li>
         <li><b>Kąt przy najwyższym poziomie</b> (6°): służy tylko do przeliczania poziomów na %. Zmierzysz go telefonem: poziom 15, telefon na pasie, aplikacja Miarka → Poziomica.</li>
-        <li><b>Krok ręcznej prędkości</b>, <b>sygnał 3-2-1</b> i <b>komunikat głosowy</b> przy zmianie odcinka.</li>
+        <li><b>Duży krok ręcznej prędkości</b> (mały krok to zawsze 0,1 km/h), <b>sygnał 3-2-1</b> i <b>komunikat głosowy</b> przy zmianie odcinka.</li>
         <li><b>Aktualizacje:</b> gdy pojawi się nowa wersja, na dole ekranu wyświetli się pasek z przyciskiem <kbd>Aktualizuj</kbd>. W trakcie treningu pasek czeka do jego końca. Numer wersji i przycisk <kbd>Sprawdź aktualizacje</kbd> są w Ustawieniach → Aplikacja.</li>
       </ul>
     </details>

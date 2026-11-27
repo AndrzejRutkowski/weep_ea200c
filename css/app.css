@@ -414,8 +414,13 @@ button.sm {
 }
 .manual {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 3fr 2fr;
   gap: 10px;
+}
+@media (max-width: 640px) {
+  .manual {
+    grid-template-columns: 1fr;
+  }
 }
 .knob {
   background: var(--panel2);
@@ -434,9 +439,27 @@ button.sm {
   flex: 1;
 }
 .knob button {
-  font-size: 20px;
-  width: 48px;
-  padding: 8px 0;
+  width: 52px;
+  padding: 10px 0;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.knob button.big {
+  font-size: 17px;
+  font-weight: 650;
+  color: var(--text);
+  border-color: #3d4452;
+}
+.knob .steps {
+  display: flex;
+  gap: 6px;
+}
+.knob .lbl {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  margin-bottom: 2px;
 }
 select,
 input,
