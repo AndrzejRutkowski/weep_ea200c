@@ -293,6 +293,8 @@ test("sterowanie ręczne: start taśmy bez programu, kroki 0,1 i duży krok", as
   const { page, ctx, errors } = await env.openApp({ settings: { spdStep: 1 } });
   await connect(page);
   assert.equal(await page.innerText("#spdUpBig"), "+1,0", "duży krok z ustawień");
+  // poczekaj na pierwszy odczyt z bieżni – bez niego punktem wyjścia jest prędkość minimalna
+  await until(page, () => document.getElementById("sSpeed").textContent === "0,0");
   await page.click("#btnBeltStart");
   await until(page, () => window.__ble.sent.some(c => c[0] === 7));
   await page.click("#spdUpBig"); // od 0 → 1,0 (minimum bieżni)
