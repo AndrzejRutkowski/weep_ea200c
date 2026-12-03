@@ -197,7 +197,7 @@ W **Ustawieniach** jest też **Log Bluetooth**. Każda komenda wysłana do bież
 ## Rozwiązywanie problemów
 
 **Lista urządzeń jest pusta albo nie widać bieżni.**
-Sprawdź, czy bieżnia jest włączona i czy aplikacja FitShow jest zamknięta. Na Macu sprawdź, czy przeglądarka ma dostęp do Bluetooth: **Ustawienia systemowe → Prywatność i ochrona → Bluetooth**.
+Sprawdź, czy bieżnia jest włączona i czy aplikacja FitShow (albo ta aplikacja na innym urządzeniu) nie jest z nią połączona. Na Macu sprawdź, czy przeglądarka ma dostęp do Bluetooth: **Ustawienia systemowe → Prywatność i ochrona → Bluetooth**. Jeśli to nie pomaga, zawiesił się Bluetooth w macOS: wyłącz go i włącz w Centrum sterowania albo uruchom w Terminalu `sudo pkill bluetoothd` (usługa sama uruchomi się ponownie).
 
 **Przycisk „Połącz z bieżnią” jest nieaktywny.**
 Przeglądarka nie obsługuje Web Bluetooth. Użyj Chrome lub Edge, a na iPhonie Bluefy.
@@ -206,7 +206,7 @@ Przeglądarka nie obsługuje Web Bluetooth. Użyj Chrome lub Edge, a na iPhonie 
 Jest w trybie chodzenia. Rozłóż poręcz i uruchom program ponownie.
 
 **Bieżnia się rozłączyła.**
-Program przechodzi w pauzę. Kliknij **Połącz ponownie**, a potem **▶ Wznów**.
+Program przechodzi w pauzę. Kliknij **Połącz ponownie**, a potem **▶ Wznów**. Jeśli bieżnia nie odpowie w ciągu 10 sekund (np. była wyłączona), aplikacja przerwie próbę i zmieni przycisk na **Połącz z bieżnią**. Wtedy wybierz bieżnię z listy jeszcze raz.
 
 **Prędkość nie zmienia się po starcie.**
 Zwiększ w Ustawieniach opóźnienie po starcie taśmy (np. do 5–6 s).

@@ -30,6 +30,8 @@ import {
 /** @typedef {import("./protocol.js").Range} Range */
 
 const RESPONSE_TIMEOUT_MS = 3000;
+/** Po tym czasie przerywamy łączenie. Web Bluetooth potrafi czekać w nieskończoność, np. gdy bieżnia jest wyłączona. */
+export const CONNECT_TIMEOUT_MS = 10000;
 /** Wynik, gdy komendy nie udało się wysłać (brak połączenia, błąd GATT). */
 export const SEND_FAILED = -1;
 /** Wynik, gdy bieżnia nie odpowiedziała w czasie. */
@@ -58,6 +60,8 @@ export class Treadmill extends EventTarget {
     this._queue = Promise.resolve();
     /** @type {{op: number, resolve: (r: number) => void, timer: any} | null} */
     this._pending = null;
+    /** Numer bieżącej próby połączenia – starsze, porzucone próby nie zmieniają już stanu. */
+    this._attempt = 0;
     /** Charakterystyki, które już mają podpięte nasłuchiwanie (po ponownym połączeniu mogą być te same obiekty). */
     this._listened = new WeakSet();
   }
@@ -91,8 +95,9 @@ export class Treadmill extends EventTarget {
       }
       throw e;
     }
-    if (this.device !== device) {
-      this.device = device;
+    this.device = device;
+    if (!this._listened.has(device)) {
+      this._listened.add(device);
       device.addEventListener("gattserverdisconnected", () => this._onDisconnected());
     }
     await this._setup();
@@ -110,68 +115,107 @@ export class Treadmill extends EventTarget {
     if (this.device?.gatt?.connected) this.device.gatt.disconnect();
   }
 
+  /**
+   * Zapomina wybrane urządzenie – kolejne łączenie otworzy okno wyboru.
+   * Przydaje się, gdy ponowne połączenie się nie udaje (np. po wyłączeniu bieżni obiekt urządzenia bywa „martwy”).
+   */
+  forget() {
+    this.disconnect();
+    this.device = null;
+    this._emit("change");
+  }
+
+  /**
+   * Łączy z wybranym urządzeniem i konfiguruje charakterystyki – z limitem czasu.
+   * Nieudana lub przerwana próba zawsze kończy się rozłączeniem, żeby kolejna zaczynała od czystego stanu.
+   */
   async _setup() {
+    const attempt = ++this._attempt;
     this._setState("connecting");
     this._log(`Łączenie z ${this.name || "bieżnią"}…`);
+    let timer;
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(
+        () => reject(new Error(`brak odpowiedzi bieżni przez ${CONNECT_TIMEOUT_MS / 1000} s`)),
+        CONNECT_TIMEOUT_MS
+      );
+    });
     try {
-      this.server = await this.device.gatt.connect();
-      const svc = (this.service = await this.server.getPrimaryService(UUID.FTMS));
-
-      try {
-        const dv = await (await svc.getCharacteristic(UUID.FEATURE)).readValue();
-        const f = parseFeatures(dv);
-        this.canSpeed = f.canSpeed;
-        this.canIncline = f.canIncline;
-        this._log(
-          `Cechy: ${toHex(dv)} → zadawanie prędkości: ${f.canSpeed ? "tak" : "nie"}, nachylenia: ${f.canIncline ? "tak" : "nie"}` +
-            (f.declared ? "" : " (bieżnia nie deklaruje celów – próbuję mimo to)")
-        );
-      } catch {
-        this._log("Brak charakterystyki cech (2ACC)");
-      }
-
-      await this.refreshSpeedRange(true);
-
-      try {
-        const dv = await (await svc.getCharacteristic(UUID.INCLINE_RANGE)).readValue();
-        this.inclineRange = parseInclineRange(dv);
-        this._log(
-          `Zakres nachylenia: ${toHex(dv)} → ${this.inclineRange.min}–${this.inclineRange.max}, krok ${this.inclineRange.inc}`
-        );
-      } catch {
-        this._log("Brak zakresu nachylenia (2AD5) – zakładam 0–15");
-      }
-
-      const td = await svc.getCharacteristic(UUID.TREADMILL_DATA);
-      this._listen(td, dv => this._onData(dv));
-      await td.startNotifications();
-
-      try {
-        this.controlPoint = await svc.getCharacteristic(UUID.CONTROL_POINT);
-        this._listen(this.controlPoint, dv => this._onControlResponse(dv));
-        await this.controlPoint.startNotifications(); // włącza „indications” – wymagane przed zapisem komend
-      } catch {
-        this.controlPoint = null;
-        this._log("✖ Brak Control Point (2AD9) – sterowanie niemożliwe, tylko odczyt");
-      }
-
-      try {
-        const st = await svc.getCharacteristic(UUID.STATUS);
-        this._listen(st, dv => this._onStatus(dv));
-        await st.startNotifications();
-      } catch {
-        this._log("Brak statusu maszyny (2ADA)");
-      }
-
-      await this._readDeviceInfo();
+      await Promise.race([this._configure(), timeout]);
+      if (!this.device?.gatt?.connected) throw new Error("bieżnia rozłączyła się w trakcie łączenia");
     } catch (e) {
-      this._setState("disconnected");
+      if (attempt === this._attempt) {
+        try {
+          this.device?.gatt?.disconnect();
+        } catch {
+          /* już rozłączona */
+        }
+        this.controlPoint = null;
+        this._setState("disconnected");
+      }
       throw e;
+    } finally {
+      clearTimeout(timer);
     }
+    if (attempt !== this._attempt) return; // w międzyczasie zaczęła się nowsza próba
     this.hasControl = false;
     this._setState("connected");
     this._log("Połączono ✔");
     if (this.controlPoint) await this.requestControl();
+  }
+
+  /** Połączenie GATT, odczyt cech i zakresów, subskrypcje danych, Control Point i statusu. */
+  async _configure() {
+    this.server = await this.device.gatt.connect();
+    const svc = (this.service = await this.server.getPrimaryService(UUID.FTMS));
+
+    try {
+      const dv = await (await svc.getCharacteristic(UUID.FEATURE)).readValue();
+      const f = parseFeatures(dv);
+      this.canSpeed = f.canSpeed;
+      this.canIncline = f.canIncline;
+      this._log(
+        `Cechy: ${toHex(dv)} → zadawanie prędkości: ${f.canSpeed ? "tak" : "nie"}, nachylenia: ${f.canIncline ? "tak" : "nie"}` +
+          (f.declared ? "" : " (bieżnia nie deklaruje celów – próbuję mimo to)")
+      );
+    } catch {
+      this._log("Brak charakterystyki cech (2ACC)");
+    }
+
+    await this.refreshSpeedRange(true);
+
+    try {
+      const dv = await (await svc.getCharacteristic(UUID.INCLINE_RANGE)).readValue();
+      this.inclineRange = parseInclineRange(dv);
+      this._log(
+        `Zakres nachylenia: ${toHex(dv)} → ${this.inclineRange.min}–${this.inclineRange.max}, krok ${this.inclineRange.inc}`
+      );
+    } catch {
+      this._log("Brak zakresu nachylenia (2AD5) – zakładam 0–15");
+    }
+
+    const td = await svc.getCharacteristic(UUID.TREADMILL_DATA);
+    this._listen(td, dv => this._onData(dv));
+    await td.startNotifications();
+
+    try {
+      this.controlPoint = await svc.getCharacteristic(UUID.CONTROL_POINT);
+      this._listen(this.controlPoint, dv => this._onControlResponse(dv));
+      await this.controlPoint.startNotifications(); // włącza „indications” – wymagane przed zapisem komend
+    } catch {
+      this.controlPoint = null;
+      this._log("✖ Brak Control Point (2AD9) – sterowanie niemożliwe, tylko odczyt");
+    }
+
+    try {
+      const st = await svc.getCharacteristic(UUID.STATUS);
+      this._listen(st, dv => this._onStatus(dv));
+      await st.startNotifications();
+    } catch {
+      this._log("Brak statusu maszyny (2ADA)");
+    }
+
+    await this._readDeviceInfo();
   }
 
   async _readDeviceInfo() {
@@ -344,6 +388,7 @@ export class Treadmill extends EventTarget {
       this._pending.resolve(SEND_FAILED);
       this._pending = null;
     }
+    if (this.state === "connecting") return; // błąd w trakcie łączenia obsługuje _setup()
     this._log("Bieżnia rozłączona");
     this._setState("disconnected");
   }

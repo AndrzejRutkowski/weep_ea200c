@@ -102,8 +102,9 @@ export function createController({ store, repo, treadmill, feedback }) {
       feedback.keepAwake(engine()?.phase === "running");
       touchWorkout();
     }
+    const justConnected = !wasConnected && connected;
     wasConnected = connected;
-    store.set({ treadmill: snapshot() });
+    store.set(justConnected ? { treadmill: snapshot(), notice: "" } : { treadmill: snapshot() });
   });
   tm.addEventListener("data", () => store.set({ treadmill: snapshot() }));
   tm.addEventListener("log", e => log(/** @type {CustomEvent} */ (e).detail));
@@ -218,12 +219,23 @@ export function createController({ store, repo, treadmill, feedback }) {
   // ---------------------------------------------------------------- akcje: połączenie
   async function connect() {
     feedback.unlockAudio();
+    if (tm.state === "connecting") return; // poprzednia próba jeszcze trwa
+    const again = !!tm.device && !tm.connected;
     try {
-      if (tm.device && !tm.connected) await tm.reconnect();
+      if (again) await tm.reconnect();
       else await tm.connect();
     } catch (e) {
-      log(`✖ połączenie: ${e?.message || e}`);
-      store.set({ notice: "Nie udało się połączyć z bieżnią." });
+      log(`✖ ${again ? "ponowne połączenie" : "połączenie"}: ${e?.message || e}`);
+      if (again) {
+        // Zapamiętane urządzenie bywa po wyłączeniu bieżni nieużywalne – następnym razem pokaż okno wyboru.
+        tm.forget();
+        store.set({ notice: "Nie udało się połączyć ponownie. Kliknij „Połącz z bieżnią” i wybierz bieżnię z listy." });
+      } else {
+        store.set({
+          notice:
+            "Nie udało się połączyć z bieżnią. Sprawdź, czy jest włączona i czy nie łączy się z nią inna aplikacja."
+        });
+      }
     }
   }
 

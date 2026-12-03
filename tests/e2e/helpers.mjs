@@ -10,7 +10,8 @@ import { startServer } from "../server.mjs";
 export const MOCK_BLE = String.raw`(() => {
   const cfg = Object.assign({ speedMax: 12 }, window.__mockConfig || {});
   const U = n => "0000" + n.toString(16).padStart(4, "0") + "-0000-1000-8000-00805f9b34fb";
-  const ble = window.__ble = { sent: [], speed: 0, incline: 0 };
+  // connectMode: "ok" | "hang" (połączenie nigdy nie odpowiada) | "fail"
+  const ble = window.__ble = { sent: [], speed: 0, incline: 0, connects: 0, chooserOpened: 0, connectMode: "ok" };
   function chr(uuid, bytes) {
     const c = new EventTarget(); c.uuid = uuid; c.value = null;
     c.readValue = async () => new DataView(new Uint8Array(bytes || []).buffer);
@@ -46,11 +47,18 @@ export const MOCK_BLE = String.raw`(() => {
   const dev = new EventTarget(); dev.name = "FS-C7F4F0";
   dev.gatt = {
     connected: false,
-    connect: async () => { dev.gatt.connected = true; return { getPrimaryService: async u => u === U(0x1826) ? svc : u === U(0x180a) ? dis : Promise.reject(new Error("nf")) }; },
+    connect: async () => {
+      ble.connects++;
+      if (ble.connectMode === "hang") return new Promise(() => {});
+      if (ble.connectMode === "fail") throw new Error("NetworkError: Connection attempt failed.");
+      dev.gatt.connected = true;
+      return { getPrimaryService: async u => u === U(0x1826) ? svc : u === U(0x180a) ? dis : Promise.reject(new Error("nf")) };
+    },
     disconnect() { dev.gatt.connected = false; dev.dispatchEvent(new Event("gattserverdisconnected")); }
   };
   ble.device = dev;
-  Object.defineProperty(navigator, "bluetooth", { value: { requestDevice: async () => dev }, configurable: true });
+  ble.drop = () => dev.gatt.disconnect(); // bieżnia zrywa połączenie (np. wyłączona)
+  Object.defineProperty(navigator, "bluetooth", { value: { requestDevice: async () => { ble.chooserOpened++; return dev; } }, configurable: true });
 })();`;
 
 /** Program testowy: 3 krótkie odcinki. */

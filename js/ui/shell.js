@@ -29,10 +29,10 @@ export function initShell(store, app, { helpSeen }) {
             : "Niepołączona"
     );
     showIf($("btnConnect"), !connected);
-    setText($("btnConnect"), t.known ? "Połącz ponownie" : "Połącz z bieżnią");
+    setText($("btnConnect"), t.state === "connecting" ? "Łączenie…" : t.known ? "Połącz ponownie" : "Połącz z bieżnią");
     showIf($("btnDisconnect"), connected);
     showIf($("noBt"), !t.available);
-    $("btnConnect").disabled = !t.available;
+    $("btnConnect").disabled = !t.available || t.state === "connecting";
   }
   store.subscribe((st, prev) => {
     if (st.treadmill !== prev.treadmill) renderConnection();

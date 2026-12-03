@@ -312,3 +312,46 @@ test("sterowanie ręczne: start taśmy bez programu, kroki 0,1 i duży krok", as
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test("ponowne połączenie po zerwaniu – bez okna wyboru", async () => {
+  const { page, ctx, errors } = await env.openApp();
+  await connect(page);
+  await page.evaluate(() => window.__ble.drop());
+  await until(page, () => document.getElementById("btnConnect").textContent === "Połącz ponownie");
+  assert.equal(await page.innerText("#connText"), "Rozłączona");
+  await page.click("#btnConnect");
+  await until(page, () => document.getElementById("connText").textContent.includes("FS-"));
+  assert.equal(await page.evaluate(() => window.__ble.chooserOpened), 1, "okno wyboru tylko za pierwszym razem");
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
+test("nieudane ponowne połączenie: limit czasu, potem okno wyboru", async () => {
+  const { page, ctx, errors } = await env.openApp();
+  await connect(page);
+  await page.evaluate(() => {
+    window.__ble.drop();
+    window.__ble.connectMode = "hang";
+  });
+  await until(page, () => document.getElementById("btnConnect").textContent === "Połącz ponownie");
+  await page.click("#btnConnect");
+  await until(page, () => document.getElementById("btnConnect").disabled);
+  assert.equal(await page.innerText("#btnConnect"), "Łączenie…");
+  await until(
+    page,
+    () => /Nie udało się połączyć ponownie/.test(document.getElementById("phaseMsg").textContent),
+    null,
+    20000
+  );
+  assert.equal(await page.innerText("#btnConnect"), "Połącz z bieżnią");
+  assert.equal(await page.evaluate(() => window.__ble.connects), 2, "jedna próba, bez dublowania");
+  await page.evaluate(() => {
+    window.__ble.connectMode = "ok";
+  });
+  await page.click("#btnConnect");
+  await until(page, () => document.getElementById("connText").textContent.includes("FS-"));
+  assert.equal(await page.evaluate(() => window.__ble.chooserOpened), 2, "drugi raz przez okno wyboru");
+  assert.equal(await page.innerText("#phaseMsg"), "", "komunikat znika po połączeniu");
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
