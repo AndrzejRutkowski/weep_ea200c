@@ -14,7 +14,8 @@ export const KEYS = Object.freeze({
   SETTINGS: "bieznia.settings.v1",
   HISTORY: "bieznia.history.v1",
   CURRENT_RUN: "bieznia.currentrun.v1",
-  HELP_SEEN: "bieznia.helpseen.v1"
+  HELP_SEEN: "bieznia.helpseen.v1",
+  LOG: "bieznia.log.v1"
 });
 
 /** Aktualna wersja schematu danych. Zwiększ i dopisz krok w MIGRATIONS przy zmianie formatu. */
@@ -134,5 +135,16 @@ export class Repository {
   }
   markHelpSeen() {
     this.set(KEYS.HELP_SEEN, 1);
+  }
+
+  // ---- log Bluetooth (przetrwa przeładowanie strony – do diagnostyki) ----
+  /** @returns {string[]} */
+  loadLog() {
+    const lines = this.get(KEYS.LOG, []);
+    return Array.isArray(lines) ? lines : [];
+  }
+  /** @param {string[]} lines */
+  saveLog(lines) {
+    this.set(KEYS.LOG, lines);
   }
 }

@@ -355,3 +355,20 @@ test("nieudane ponowne połączenie: limit czasu, potem okno wyboru", async () =
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test("log Bluetooth zostaje po przeładowaniu strony", async () => {
+  const { page, ctx, errors } = await env.openApp();
+  await connect(page);
+  await page.reload();
+  const log = await page.evaluate(() => document.getElementById("log").textContent);
+  assert.match(log, /Połączono ✔/, "wpisy z poprzedniej sesji");
+  assert.equal((log.match(/uruchomienie aplikacji/g) || []).length, 2, "znacznik każdego uruchomienia");
+  await page.click(".tabs button[data-tab=settings]");
+  await page.click("details summary");
+  await page.click("#btnClearLog");
+  await page.reload();
+  const cleared = await page.evaluate(() => document.getElementById("log").textContent);
+  assert.doesNotMatch(cleared, /Połączono/, "wyczyszczony log nie wraca");
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

@@ -57,6 +57,7 @@ export function initSettingsView(store, app) {
     el.scrollTop = el.scrollHeight;
   }
 
+  $("btnClearLog").onclick = () => app.clearLog();
   $("btnCopyLog").onclick = async () => {
     try {
       await navigator.clipboard.writeText(store.get().log.join("\n"));

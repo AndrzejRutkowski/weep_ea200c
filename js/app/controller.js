@@ -48,7 +48,8 @@ import { fmtNum } from "../util/format.js";
  */
 
 const TICK_MS = 250;
-const LOG_LINES = 300;
+const LOG_LINES = 500;
+const LOG_SAVE_DELAY_MS = 1000;
 
 /**
  * @param {{store: import("./store.js").Store<AppState>, repo: import("../storage/repository.js").Repository,
@@ -65,10 +66,30 @@ export function createController({ store, repo, treadmill, feedback }) {
   const active = () => !!engine()?.active;
   const touchWorkout = () => store.set(s => ({ workoutRev: s.workoutRev + 1 }));
 
+  // Log zapisujemy z opóźnieniem (wiele linii na sekundę przy komendach) i przy zamykaniu strony.
+  let logSaveTimer = null;
+  const saveLog = () => {
+    clearTimeout(logSaveTimer);
+    logSaveTimer = null;
+    repo.saveLog(state().log);
+  };
+  window.addEventListener("pagehide", saveLog);
+
   function log(msg) {
     const line = `[${new Date().toLocaleTimeString("pl-PL")}] ${msg}`;
     store.set(s => ({ log: s.log.concat(line).slice(-LOG_LINES) }));
+    if (!logSaveTimer) logSaveTimer = setTimeout(saveLog, LOG_SAVE_DELAY_MS);
   }
+
+  function clearLog() {
+    store.set({ log: [] });
+    saveLog();
+  }
+
+  // znacznik nowego uruchomienia – w logu z kilku sesji widać, gdzie zaczyna się która
+  store.set(s => ({
+    log: s.log.concat(`—— uruchomienie aplikacji ${new Date().toLocaleString("pl-PL")} ——`).slice(-LOG_LINES)
+  }));
 
   /** @returns {TreadmillView} */
   const snapshot = () => ({
@@ -442,6 +463,7 @@ export function createController({ store, repo, treadmill, feedback }) {
 
   return {
     log,
+    clearLog,
     connect,
     disconnect: () => tm.disconnect(),
     startProgram,

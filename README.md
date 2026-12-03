@@ -192,7 +192,7 @@ Wpis usuniesz przyciskiem **✕** (kliknij dwa razy). Historia jest w pamięci p
 | Sygnał dźwiękowy 3-2-1 | włączony | Krótkie sygnały przed zmianą odcinka. |
 | Komunikat głosowy | wyłączony | Odczytuje nazwę i parametry nowego odcinka po polsku. |
 
-W **Ustawieniach** jest też **Log Bluetooth**. Każda komenda wysłana do bieżni ma tam odpowiedź (OK, nieobsługiwane, zły parametr itp.). Przydaje się przy szukaniu problemów.
+W **Ustawieniach** jest też **Log Bluetooth**. Każda komenda wysłana do bieżni ma tam odpowiedź (OK, nieobsługiwane, zły parametr itp.). Przydaje się przy szukaniu problemów. Log zostaje po przeładowaniu i ponownym otwarciu aplikacji (ostatnie 500 linii, każde uruchomienie oznaczone datą). **Wyczyść log** go kasuje.
 
 ## Rozwiązywanie problemów
 

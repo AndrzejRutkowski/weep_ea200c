@@ -32,7 +32,7 @@ const store = createStore({
   summary: null,
   runWarning: null,
   notice: "",
-  log: []
+  log: repo.loadLog()
 });
 
 const app = createController({ store, repo, treadmill, feedback: new Feedback() });
