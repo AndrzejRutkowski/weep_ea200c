@@ -11,7 +11,8 @@ export const MOCK_BLE = String.raw`(() => {
   const cfg = Object.assign({ speedMax: 12 }, window.__mockConfig || {});
   const U = n => "0000" + n.toString(16).padStart(4, "0") + "-0000-1000-8000-00805f9b34fb";
   // connectMode: "ok" | "hang" (połączenie nigdy nie odpowiada) | "fail"
-  const ble = window.__ble = { sent: [], speed: 0, incline: 0, connects: 0, chooserOpened: 0, connectMode: "ok" };
+  // chooserMode: "ok" | "cancel" (użytkownik zamyka okno wyboru, np. bo lista jest pusta)
+  const ble = window.__ble = { sent: [], speed: 0, incline: 0, connects: 0, chooserOpened: 0, connectMode: "ok", chooserMode: "ok" };
   function chr(uuid, bytes) {
     const c = new EventTarget(); c.uuid = uuid; c.value = null;
     c.readValue = async () => new DataView(new Uint8Array(bytes || []).buffer);
@@ -58,7 +59,11 @@ export const MOCK_BLE = String.raw`(() => {
   };
   ble.device = dev;
   ble.drop = () => dev.gatt.disconnect(); // bieżnia zrywa połączenie (np. wyłączona)
-  Object.defineProperty(navigator, "bluetooth", { value: { requestDevice: async () => { ble.chooserOpened++; return dev; } }, configurable: true });
+  Object.defineProperty(navigator, "bluetooth", { value: { requestDevice: async () => {
+    ble.chooserOpened++;
+    if (ble.chooserMode === "cancel") throw new DOMException("User cancelled the requestDevice() chooser.", "NotFoundError");
+    return dev;
+  } }, configurable: true });
 })();`;
 
 /** Program testowy: 3 krótkie odcinki. */

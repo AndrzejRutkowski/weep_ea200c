@@ -32,6 +32,7 @@ const store = createStore({
   summary: null,
   runWarning: null,
   notice: "",
+  connHelp: false,
   log: repo.loadLog()
 });
 

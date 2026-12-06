@@ -44,6 +44,7 @@ import { fmtNum } from "../util/format.js";
  * @property {{title: string, time: number, dist: number, kcal: number|null, elev: number, saved: boolean}|null} summary
  * @property {string|null} runWarning
  * @property {string} notice                komunikat pod wykresem, gdy nie trwa trening
+ * @property {boolean} connHelp             podpowiedź „odśwież aplikację”, gdy okno wyboru nie pokazało bieżni
  * @property {string[]} log
  */
 
@@ -115,6 +116,7 @@ export function createController({ store, repo, treadmill, feedback }) {
 
   // ---------------------------------------------------------------- zdarzenia z bieżni
   let wasConnected = false;
+  let hadConnection = false; // czy w tym uruchomieniu aplikacji bieżnia była już połączona
   tm.addEventListener("change", () => {
     const connected = tm.connected;
     if (wasConnected && !connected) engine()?.disconnected();
@@ -125,7 +127,8 @@ export function createController({ store, repo, treadmill, feedback }) {
     }
     const justConnected = !wasConnected && connected;
     wasConnected = connected;
-    store.set(justConnected ? { treadmill: snapshot(), notice: "" } : { treadmill: snapshot() });
+    if (justConnected) hadConnection = true;
+    store.set(justConnected ? { treadmill: snapshot(), notice: "", connHelp: false } : { treadmill: snapshot() });
   });
   tm.addEventListener("data", () => store.set({ treadmill: snapshot() }));
   tm.addEventListener("log", e => log(/** @type {CustomEvent} */ (e).detail));
@@ -244,7 +247,11 @@ export function createController({ store, repo, treadmill, feedback }) {
     const again = !!tm.device && !tm.connected;
     try {
       if (again) await tm.reconnect();
-      else await tm.connect();
+      else if (!(await tm.connect()) && hadConnection) {
+        // Okno wyboru zamknięte bez wyboru po wcześniejszym połączeniu. Najczęściej przeglądarka po dłuższej
+        // przerwie (uśpienie, wyłączona bieżnia) przestała widzieć bieżnię w tej karcie – pomaga przeładowanie strony.
+        store.set({ connHelp: true });
+      }
     } catch (e) {
       log(`✖ ${again ? "ponowne połączenie" : "połączenie"}: ${e?.message || e}`);
       if (again) {
@@ -466,6 +473,7 @@ export function createController({ store, repo, treadmill, feedback }) {
     clearLog,
     connect,
     disconnect: () => tm.disconnect(),
+    dismissConnHelp: () => store.set({ connHelp: false }),
     startProgram,
     pause,
     resume,

@@ -36,8 +36,13 @@ export function initShell(store, app, { helpSeen }) {
   }
   store.subscribe((st, prev) => {
     if (st.treadmill !== prev.treadmill) renderConnection();
+    if (st.connHelp !== prev.connHelp) showIf($("connHelp"), st.connHelp);
   });
   renderConnection();
+
+  // ---- podpowiedź, gdy okno wyboru nie pokazało bieżni
+  $("btnReloadApp").onclick = () => window.location.reload();
+  $("btnConnHelpClose").onclick = () => app.dismissConnHelp();
 
   // ---- zakładki
   const buttons = /** @type {HTMLButtonElement[]} */ ([...document.querySelectorAll(".tabs button")]);

@@ -356,6 +356,38 @@ test("nieudane ponowne połączenie: limit czasu, potem okno wyboru", async () =
   await ctx.close();
 });
 
+test("pusta lista po wcześniejszym połączeniu: podpowiedź z odświeżeniem aplikacji", async () => {
+  const { page, ctx, errors } = await env.openApp();
+  await page.evaluate(() => {
+    window.__ble.chooserMode = "cancel";
+  });
+  await page.click("#btnConnect");
+  await until(page, () => window.__ble.chooserOpened === 1);
+  assert.ok(await page.locator("#connHelp").isHidden(), "bez wcześniejszego połączenia nie ma podpowiedzi");
+  await page.evaluate(() => {
+    window.__ble.chooserMode = "ok";
+  });
+  await connect(page);
+  await page.evaluate(() => {
+    window.__ble.drop();
+    window.__ble.connectMode = "fail";
+    window.__ble.chooserMode = "cancel";
+  });
+  await until(page, () => document.getElementById("btnConnect").textContent === "Połącz ponownie");
+  await page.click("#btnConnect"); // ponowne połączenie się nie udaje
+  await until(page, () => document.getElementById("btnConnect").textContent === "Połącz z bieżnią");
+  await page.click("#btnConnect"); // okno wyboru zamknięte bez wyboru
+  await page.locator("#connHelp").waitFor();
+  await page.click("#btnConnHelpClose");
+  assert.ok(await page.locator("#connHelp").isHidden());
+  await page.click("#btnConnect");
+  await page.locator("#connHelp").waitFor();
+  await Promise.all([page.waitForEvent("load"), page.click("#btnReloadApp")]);
+  assert.ok(await page.locator("#connHelp").isHidden(), "po odświeżeniu podpowiedź znika");
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test("log Bluetooth zostaje po przeładowaniu strony", async () => {
   const { page, ctx, errors } = await env.openApp();
   await connect(page);
