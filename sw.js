@@ -2,8 +2,8 @@
 // Nowa wersja pobiera się w tle i czeka, aż użytkownik kliknie „Aktualizuj” na pasku w aplikacji.
 
 // --- generowane przez `npm run version` (tools/update-sw.mjs) – nie edytuj ręcznie ---
-const VERSION = "20";
-const BUILD = "51e93eb49e5c"; // eslint-disable-line no-unused-vars -- odcisk plików, czytany przez tools/update-sw.mjs
+const VERSION = "21";
+const BUILD = "460e9efdd3e0"; // eslint-disable-line no-unused-vars -- odcisk plików, czytany przez tools/update-sw.mjs
 const FILES = [
   "./",
   "css/app.css",

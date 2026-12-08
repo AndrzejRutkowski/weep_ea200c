@@ -269,8 +269,15 @@ test("historia: grupowanie wykresu po dniach, tygodniach i miesiącach", async (
     segTotal: 1,
     status: "ukończony"
   });
-  const { page, ctx, errors } = await env.openApp({ storage: { "bieznia.history.v1": [h("a", 0, 2), h("b", 1, 3)] } });
+  // stare treningi (ponad rok temu) nie wpływają na wykres, ale wydłużają listę
+  const old = Array.from({ length: 30 }, (_, i) => h(`o${i}`, 400 + i, 1));
+  const { page, ctx, errors } = await env.openApp({
+    storage: { "bieznia.history.v1": [h("a", 0, 2), h("b", 1, 3), ...old] }
+  });
   await page.click(".tabs button[data-tab=history]");
+  assert.equal(await page.textContent("#hCount"), "(32)");
+  const box = await page.locator("#hList").evaluate(el => ({ h: el.clientHeight, sh: el.scrollHeight }));
+  assert.ok(box.h <= 600 && box.sh > box.h, `lista ma ograniczoną wysokość i przewija się (${box.h}/${box.sh})`);
   const cols = () => page.locator("#hWeeks .col").count();
   assert.equal(await cols(), 8, "domyślnie tygodnie");
   assert.match(await page.textContent("#hChartTitle"), /8 tygodni/);

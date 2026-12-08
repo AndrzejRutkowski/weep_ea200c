@@ -139,6 +139,20 @@ button.sm {
 .hstats .v {
   font-size: 20px;
 }
+/* lista z ograniczoną wysokością i własnym przewijaniem (historia treningów) */
+.scrollbox {
+  max-height: min(520px, 65vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 6px;
+}
+.scrollbox > .hitem:last-child {
+  border-bottom: 0;
+}
+h2 .count {
+  font-weight: 400;
+  color: var(--muted);
+}
 .hitem {
   display: grid;
   grid-template-columns: 1fr auto;

@@ -86,6 +86,7 @@ export function initHistoryView(store, app) {
 
     renderChart(list, now);
 
+    setText($("hCount"), list.length ? `(${list.length})` : "");
     setHtml(
       $("hList"),
       list.length
