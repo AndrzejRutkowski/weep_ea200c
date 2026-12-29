@@ -67,7 +67,14 @@ test("pauza z aplikacji: komenda pauzy, czas stoi; wznowienie po opóźnieniu", 
   const t = w.t;
   advance(w, 5);
   assert.equal(w.t, t, "w pauzie czas nie leci");
-  assert.deepEqual(w.resume(), [{ type: "belt", action: "start" }]);
+  assert.deepEqual(
+    w.resume(),
+    [
+      { type: "belt", action: "start" },
+      { type: "incline", level: 2 }
+    ],
+    "zatrzymana bieżnia zeruje nachylenie – wznowienie ustawia je od razu"
+  );
   assert.equal(w.phase, "resuming");
   assert.deepEqual(types(advance(w, 1)), ["segment"]);
   assert.equal(w.phase, "running");

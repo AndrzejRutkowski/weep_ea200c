@@ -12,7 +12,7 @@ export const MOCK_BLE = String.raw`(() => {
   const U = n => "0000" + n.toString(16).padStart(4, "0") + "-0000-1000-8000-00805f9b34fb";
   // connectMode: "ok" | "hang" (połączenie nigdy nie odpowiada) | "fail"
   // chooserMode: "ok" | "cancel" (użytkownik zamyka okno wyboru, np. bo lista jest pusta)
-  const ble = window.__ble = { sent: [], speed: 0, incline: 0, connects: 0, chooserOpened: 0, connectMode: "ok", chooserMode: "ok" };
+  const ble = window.__ble = { sent: [], speed: 0, incline: 0, connects: 0, chooserOpened: 0, connectMode: "ok", chooserMode: "ok", kcal: 0 };
   function chr(uuid, bytes) {
     const c = new EventTarget(); c.uuid = uuid; c.value = null;
     c.readValue = async () => new DataView(new Uint8Array(bytes || []).buffer);
@@ -33,13 +33,14 @@ export const MOCK_BLE = String.raw`(() => {
     if (b[0] === 2) ble.speed = (b[1] | b[2] << 8) / 100;
     if (b[0] === 3) ble.incline = ((b[1] | b[2] << 8) << 16 >> 16) / 10;
     if (b[0] === 8) ble.speed = 0;
-    if (b[0] === 8 && b[1] === 1) ble.incline = 0; // jak prawdziwa bieżnia: stop zeruje nachylenie
+    if (b[0] === 8 && b[1] === 1) { ble.incline = 0; ble.kcal = 0; } // stop zeruje nachylenie i liczniki
     setTimeout(() => cp.emit([0x80, b[0], 1]), 10);
   };
   ble.emitStatus = b => status.emit(b);
   setInterval(() => {
-    const v = Math.round(ble.speed * 100), i = Math.round(ble.incline * 10);
-    td.emit([0x88, 0x00, v & 255, v >> 8, i & 255, (i >> 8) & 255, 0, 0, 0x2a, 0, 0, 0, 0]); // prędkość, nachylenie, kalorie
+    if (ble.speed > 0) ble.kcal++;
+    const v = Math.round(ble.speed * 100), i = Math.round(ble.incline * 10), k = ble.kcal;
+    td.emit([0x88, 0x00, v & 255, v >> 8, i & 255, (i >> 8) & 255, 0, 0, k & 255, k >> 8, 0, 0, 0]); // prędkość, nachylenie, kalorie
   }, 250);
   const svc = { getCharacteristic: async u => { if (chars[u]) return chars[u]; throw new Error("not found"); } };
   const dis = { getCharacteristic: async u => {

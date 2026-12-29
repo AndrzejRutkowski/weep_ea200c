@@ -283,9 +283,15 @@ export class Treadmill extends EventTarget {
   start() {
     return this._command(command.start());
   }
+  /**
+   * Pauza taśmy. Moduł FitShow przyjmuje komendę FTMS „pauza” (08 02), ale taśma jedzie dalej,
+   * a późniejszy „start” tylko na chwilę ją zwalnia. Dlatego pauza to zatrzymanie (08 01) –
+   * po wznowieniu aplikacja sama ustawia z powrotem prędkość i nachylenie odcinka.
+   */
   pause() {
     this._clearTarget();
-    return this._command(command.pause());
+    this._log("pauza → zatrzymanie taśmy (bieżnia nie obsługuje pauzy FTMS)");
+    return this._command(command.stop());
   }
   stop() {
     this._clearTarget();

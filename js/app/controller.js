@@ -58,7 +58,10 @@ const LOG_SAVE_DELAY_MS = 1000;
  */
 export function createController({ store, repo, treadmill, feedback }) {
   const tm = treadmill;
-  let startKcal = /** @type {number|null} */ (null);
+  // Kalorie treningu sumujemy z przyrostów licznika bieżni, bo zatrzymanie (pauza) go zeruje.
+  let kcalSum = 0;
+  let kcalLast = /** @type {number|null} */ (null);
+  let kcalSeen = false;
   let lastTick = performance.now();
 
   // ---------------------------------------------------------------- pomocnicze
@@ -109,9 +112,16 @@ export function createController({ store, repo, treadmill, feedback }) {
   });
 
   function workoutKcal() {
+    return kcalSeen ? kcalSum : null;
+  }
+  function trackKcal() {
     const k = tm.data.kcal;
-    if (k == null) return null;
-    return startKcal != null && k >= startKcal ? k - startKcal : k;
+    if (k == null || !active()) return;
+    // spadek licznika = bieżnia go wyzerowała (zatrzymanie) – liczymy od zera
+    kcalSum += kcalLast == null ? k : k >= kcalLast ? k - kcalLast : k;
+    kcalLast = k;
+    kcalSeen = true;
+    /** @type {WorkoutEngine} */ (engine()).kcal = kcalSum;
   }
 
   // ---------------------------------------------------------------- zdarzenia z bieżni
@@ -130,7 +140,10 @@ export function createController({ store, repo, treadmill, feedback }) {
     if (justConnected) hadConnection = true;
     store.set(justConnected ? { treadmill: snapshot(), notice: "", connHelp: false } : { treadmill: snapshot() });
   });
-  tm.addEventListener("data", () => store.set({ treadmill: snapshot() }));
+  tm.addEventListener("data", () => {
+    trackKcal();
+    store.set({ treadmill: snapshot() });
+  });
   tm.addEventListener("log", e => log(/** @type {CustomEvent} */ (e).detail));
   tm.addEventListener("status", e => {
     const w = engine();
@@ -284,7 +297,9 @@ export function createController({ store, repo, treadmill, feedback }) {
       ? `Uwaga: bieżnia przyjmuje teraz maks. ${fmtNum(max)} km/h (tryb chodzenia?). Szybsze odcinki zostaną ograniczone. Podnieś poręcz (tryb biegania), żeby odblokować 12 km/h.`
       : null;
     const w = new WorkoutEngine(program, { startDelay: settings.startDelay });
-    startKcal = tm.data.kcal ?? null;
+    kcalSum = 0;
+    kcalLast = tm.data.kcal ?? null;
+    kcalSeen = kcalLast != null;
     store.set({ workout: w, summary: null, runWarning, notice: "" });
     feedback.keepAwake(true);
     lastTick = performance.now();

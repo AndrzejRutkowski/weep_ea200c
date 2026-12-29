@@ -44,6 +44,8 @@ export class WorkoutEngine {
     this.dist = 0; // km
     this.elev = 0; // m
     this.maxSpeed = 0; // km/h
+    /** @type {number|null} kalorie treningu – uzupełnia kontroler z licznika bieżni */
+    this.kcal = null;
     this.wait = 0; // odliczanie przed ustawieniem prędkości (s)
     /** @type {string|null} */ this.pausedBy = null;
     /** @type {number|null} */ this.lastBeep = null;
@@ -149,7 +151,11 @@ export class WorkoutEngine {
     this.phase = "resuming";
     this.wait = this.startDelay;
     this.pausedBy = null;
-    return [{ type: "belt", action: "start" }];
+    // zatrzymana bieżnia zeruje nachylenie – ustawiamy je od razu, prędkość po odliczaniu
+    return [
+      { type: "belt", action: "start" },
+      { type: "incline", level: this.current?.incline }
+    ];
   }
 
   /** Bieżnia zgłosiła zatrzymanie (pilot, przycisk, klucz bezpieczeństwa). */

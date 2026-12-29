@@ -88,7 +88,7 @@ Na ekranie widać:
 
 | Przycisk | Działanie |
 |---|---|
-| **❚❚ Pauza** / **▶ Wznów** | Zatrzymuje taśmę i licznik programu. Po wznowieniu taśma rusza, a aplikacja ustawia prędkość bieżącego odcinka. |
+| **❚❚ Pauza** / **▶ Wznów** | Zatrzymuje taśmę i licznik programu. Bieżnia przy zatrzymaniu zeruje nachylenie, więc po wznowieniu taśma rusza, a aplikacja ustawia z powrotem nachylenie i prędkość bieżącego odcinka. Kalorie sumują się przez cały trening. |
 | **■ Stop** | Natychmiast zatrzymuje taśmę i kończy program. |
 | **◀ Poprzedni odcinek** | W ciągu pierwszych 5 s odcinka przechodzi do poprzedniego, później zaczyna bieżący od nowa. |
 | **Następny odcinek ▶** | Pomija resztę bieżącego odcinka. |
@@ -225,7 +225,7 @@ Otwórz **Ustawienia → Log Bluetooth**, kliknij **Kopiuj log** i dołącz go d
 - Czysty JavaScript (moduły ES), HTML i CSS – bez frameworka i bez budowania. Strona działa z dowolnego serwera statycznego (tu: GitHub Pages).
 - Komunikacja: **Web Bluetooth** i standard **FTMS** (usługa `0x1826`):
   - `0x2ACD` Treadmill Data: prędkość, dystans, nachylenie, kalorie, tętno,
-  - `0x2AD9` Fitness Machine Control Point: start, pauza, stop, prędkość, nachylenie,
+  - `0x2AD9` Fitness Machine Control Point: start, stop, prędkość, nachylenie (komendę „pauza” `08 02` bieżnia przyjmuje, ale taśma jedzie dalej, więc pauza w aplikacji wysyła stop `08 01`),
   - `0x2ADA` Fitness Machine Status: reakcja na pilota,
   - `0x2AD4` / `0x2AD5`: zakres prędkości i nachylenia,
   - `0x2ACC` Fitness Machine Feature: dostępne funkcje.

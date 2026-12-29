@@ -107,6 +107,35 @@ test("pauza z pilota wstrzymuje program, Wznów uruchamia taśmę", async () => 
   await ctx.close();
 });
 
+test("pauza z aplikacji zatrzymuje taśmę, Wznów przywraca nachylenie i prędkość, kalorie się sumują", async () => {
+  const prog = { ...TEST_PROGRAM, segments: TEST_PROGRAM.segments.map(s => ({ ...s, dur: 30 })) };
+  const { page, ctx, errors } = await env.openApp({ programs: [prog] });
+  await connect(page);
+  await page.click("#btnStart");
+  await until(page, () => window.__ble.speed === 6 && window.__ble.kcal >= 6);
+  const n = (await sent(page)).length;
+  await page.click("#btnPause");
+  await until(page, k => window.__ble.sent.length > k, n);
+  assert.equal(hex((await sent(page)).slice(n))[0], "08 01", "pauza = stop (bieżnia ignoruje 08 02)");
+  await until(page, () => window.__ble.speed === 0 && window.__ble.kcal === 0);
+  await page.evaluate(() => window.__ble.emitStatus([2, 1])); // bieżnia zgłasza zatrzymanie
+  assert.ok(await page.isVisible("#btnResume"), "nadal pauza, nie koniec treningu");
+  const m = (await sent(page)).length;
+  await page.click("#btnResume");
+  await until(page, k => window.__ble.sent.slice(k).some(c => c[0] === 2), m);
+  const resumed = hex((await sent(page)).slice(m));
+  assert.equal(resumed[0], "07", "start taśmy");
+  assert.ok(resumed.includes("03 14 00"), "nachylenie odcinka wraca (poz. 2)");
+  assert.ok(resumed.includes("02 58 02"), "prędkość odcinka wraca (6,0 km/h)");
+  await until(page, () => window.__ble.kcal >= 2);
+  await page.click("#btnStop");
+  await until(page, () => !document.getElementById("summary").classList.contains("hidden"));
+  const kcal = Number((await page.textContent("#summary")).match(/(\d+) kcal/)?.[1]);
+  assert.ok(kcal >= 8, `kalorie sprzed pauzy nie giną (${kcal})`);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test("tryb chodzenia: ostrzeżenie i przycięcie prędkości do 6 km/h", async () => {
   const { page, ctx, errors } = await env.openApp({ programs: [TEST_PROGRAM], mock: { speedMax: 6 } });
   await connect(page);

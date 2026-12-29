@@ -111,7 +111,8 @@ export function initTrainView(store, app) {
     setText($("sSpeed"), fmtNum(d.speed));
     setText($("sIncl"), fmtLevel(d.incline));
     setText($("sInclX"), d.incline == null ? " " : describe(d.incline));
-    setText($("sKcal"), d.kcal == null ? "–" : String(d.kcal));
+    const kcal = w ? w.kcal : d.kcal; // w treningu suma z całego treningu (pauza zeruje licznik bieżni)
+    setText($("sKcal"), kcal == null ? "–" : String(kcal));
     setText($("sHr"), d.hr == null ? "–" : String(d.hr));
     setText($("sTime"), fmtTime(w ? w.t : 0));
     setText($("sDist"), w ? fmtNum(w.dist, 2) : d.dist == null ? "0,00" : fmtNum(d.dist / 1000, 2));
