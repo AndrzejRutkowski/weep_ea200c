@@ -6,9 +6,10 @@
 //   idle ──start──▶ starting ──(opóźnienie)──▶ running ──(ostatni odcinek)──▶ done
 //                      │                         │  ▲
 //                      └──────pause / pilot──────▶ paused ──resume──▶ resuming ──(opóźnienie)──┘
+//                                                   (wolna pauza: resume od razu ──▶ running)
 //
 // Efekty (pole "type"):
-//   belt     { action: "start"|"pause"|"stop" }  – komenda dla taśmy
+//   belt     { action: "start"|"pause"|"slow"|"stop" } – komenda dla taśmy (slow = najniższa prędkość)
 //   incline  { level }                            – ustaw nachylenie (przed ruszeniem taśmy)
 //   segment  { index, announce }                  – ustaw prędkość i nachylenie odcinka (announce = sygnał/komunikat)
 //   beep     { kind: "count" }                    – sygnał odliczania 3-2-1
@@ -48,6 +49,8 @@ export class WorkoutEngine {
     this.kcal = null;
     this.wait = 0; // odliczanie przed ustawieniem prędkości (s)
     /** @type {string|null} */ this.pausedBy = null;
+    /** Pauza z taśmą jadącą najwolniej (bez zatrzymania) – wznowienie bez startu i odliczania. */
+    this.slowPause = false;
     /** @type {number|null} */ this.lastBeep = null;
     this.sincePersist = 0;
   }
@@ -137,17 +140,29 @@ export class WorkoutEngine {
     return fx;
   }
 
-  /** Pauza z aplikacji. */
-  pause() {
+  /**
+   * Pauza z aplikacji.
+   * @param {"stop"|"slow"} [mode] stop – zatrzymaj taśmę; slow – zwolnij do minimum, nachylenie bez zmian
+   */
+  pause(mode = "stop") {
     if (!this.active || this.phase === "paused") return [];
+    // wolna pauza ma sens tylko na jadącej taśmie; w trakcie odliczania startu zatrzymujemy
+    this.slowPause = mode === "slow" && this.phase === "running";
     this.phase = "paused";
     this.pausedBy = null;
-    return [{ type: "belt", action: "pause" }];
+    return [{ type: "belt", action: this.slowPause ? "slow" : "pause" }];
   }
 
   /** Wznowienie z aplikacji. */
   resume() {
     if (this.phase !== "paused") return [];
+    if (this.slowPause) {
+      // taśma jedzie – wystarczy przywrócić prędkość odcinka
+      this.slowPause = false;
+      this.phase = "running";
+      this.pausedBy = null;
+      return [{ type: "segment", index: this.segIdx, announce: false }];
+    }
     this.phase = "resuming";
     this.wait = this.startDelay;
     this.pausedBy = null;
@@ -160,6 +175,12 @@ export class WorkoutEngine {
 
   /** Bieżnia zgłosiła zatrzymanie (pilot, przycisk, klucz bezpieczeństwa). */
   remotePause() {
+    if (this.phase === "paused") {
+      // zatrzymanie w trakcie wolnej pauzy – taśma stoi, więc wznowienie musi ją uruchomić
+      if (this.slowPause) this.pausedBy = "z bieżni lub pilota";
+      this.slowPause = false;
+      return [];
+    }
     if (!["running", "starting", "resuming"].includes(this.phase)) return [];
     this.phase = "paused";
     this.pausedBy = "z bieżni lub pilota";
@@ -168,7 +189,7 @@ export class WorkoutEngine {
 
   /** Bieżnia zgłosiła uruchomienie (start z pilota) – po odliczaniu wracamy do odcinka. */
   remoteStart() {
-    if (this.phase !== "paused") return [];
+    if (this.phase !== "paused" || this.slowPause) return [];
     this.phase = "resuming";
     this.wait = this.startDelay;
     return [];
@@ -176,6 +197,7 @@ export class WorkoutEngine {
 
   disconnected() {
     if (!this.active) return [];
+    this.slowPause = false; // stan taśmy po rozłączeniu nieznany – wznowienie wyśle start
     this.phase = "paused";
     this.pausedBy = "rozłączenie";
     return [];

@@ -176,6 +176,7 @@ export function createController({ store, repo, treadmill, feedback }) {
         case "belt":
           if (fx.action === "start") await tm.start();
           else if (fx.action === "pause") await tm.pause();
+          else if (fx.action === "slow") await tm.setSpeed(tm.speedRange.min);
           else await tm.stop();
           break;
         case "incline":
@@ -310,8 +311,9 @@ export function createController({ store, repo, treadmill, feedback }) {
   function pause() {
     const w = engine();
     if (!w) return;
-    feedback.keepAwake(false);
-    runEffects(w.pause());
+    const mode = state().settings.pauseMode;
+    feedback.keepAwake(mode === "slow"); // przy wolnej pauzie taśma jedzie – ekran nie gaśnie
+    runEffects(w.pause(mode));
     touchWorkout();
   }
 

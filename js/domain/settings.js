@@ -7,6 +7,7 @@ import { clamp, parseNum } from "../util/format.js";
  * @typedef {object} Settings
  * @property {number} startDelay  sekundy między startem taśmy a ustawieniem prędkości odcinka
  * @property {"stop"|"cool"} endAction  co zrobić po zakończeniu programu
+ * @property {"stop"|"slow"} pauseMode  pauza: zatrzymanie taśmy albo najniższa prędkość
  * @property {number} inclMaxDeg  kąt (°) przy najwyższym poziomie nachylenia
  * @property {number} spdStep     krok ręcznej zmiany prędkości (km/h)
  * @property {boolean} beep       sygnał 3-2-1 przed zmianą odcinka
@@ -18,6 +19,7 @@ import { clamp, parseNum } from "../util/format.js";
 export const DEFAULT_SETTINGS = Object.freeze({
   startDelay: 4,
   endAction: "stop",
+  pauseMode: "stop",
   inclMaxDeg: 6,
   spdStep: 0.5,
   beep: true,
@@ -36,6 +38,7 @@ export function normalizeSettings(raw) {
   return {
     startDelay: clamp(n(s.startDelay, DEFAULT_SETTINGS.startDelay), 0, 15),
     endAction: s.endAction === "cool" ? "cool" : "stop",
+    pauseMode: s.pauseMode === "slow" ? "slow" : "stop",
     inclMaxDeg: clamp(n(s.inclMaxDeg, DEFAULT_SETTINGS.inclMaxDeg) || DEFAULT_SETTINGS.inclMaxDeg, 1, 20),
     spdStep: clamp(n(s.spdStep, DEFAULT_SETTINGS.spdStep) || DEFAULT_SETTINGS.spdStep, 0.1, 2),
     beep: !!s.beep,

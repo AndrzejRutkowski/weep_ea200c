@@ -80,6 +80,41 @@ test("pauza z aplikacji: komenda pauzy, czas stoi; wznowienie po opóźnieniu", 
   assert.equal(w.phase, "running");
 });
 
+test("wolna pauza: najniższa prędkość, czas stoi, wznowienie od razu bez startu", () => {
+  const w = new WorkoutEngine(program, { startDelay: 1 });
+  w.start();
+  advance(w, 2);
+  assert.deepEqual(w.pause("slow"), [{ type: "belt", action: "slow" }]);
+  assert.ok(w.slowPause);
+  const t = w.t;
+  const d = w.dist;
+  advance(w, 5, { speed: 1 });
+  assert.equal(w.t, t, "w pauzie czas nie leci");
+  assert.equal(w.dist, d, "ani dystans");
+  assert.deepEqual(w.remoteStart(), [], "status „uruchomiona” nic nie zmienia");
+  assert.deepEqual(w.resume(), [{ type: "segment", index: 0, announce: false }]);
+  assert.equal(w.phase, "running");
+  assert.equal(w.slowPause, false);
+});
+
+test("wolna pauza w trakcie odliczania startu działa jak zwykła", () => {
+  const w = new WorkoutEngine(program, { startDelay: 3 });
+  w.start();
+  assert.deepEqual(w.pause("slow"), [{ type: "belt", action: "pause" }]);
+  assert.equal(w.slowPause, false);
+});
+
+test("wolna pauza, a potem zatrzymanie pilotem: wznowienie uruchamia taśmę", () => {
+  const w = new WorkoutEngine(program, { startDelay: 1 });
+  w.start();
+  advance(w, 2);
+  w.pause("slow");
+  w.remotePause();
+  assert.equal(w.slowPause, false);
+  assert.equal(w.resume()[0].action, "start");
+  assert.equal(w.phase, "resuming");
+});
+
 test("pilot: zatrzymanie i start z bieżni bez wysyłania komend", () => {
   const w = new WorkoutEngine(program, { startDelay: 1 });
   w.start();

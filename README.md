@@ -88,7 +88,7 @@ Na ekranie widać:
 
 | Przycisk | Działanie |
 |---|---|
-| **❚❚ Pauza** / **▶ Wznów** | Zatrzymuje taśmę i licznik programu. Bieżnia przy zatrzymaniu zeruje nachylenie, więc po wznowieniu taśma rusza, a aplikacja ustawia z powrotem nachylenie i prędkość bieżącego odcinka. Kalorie sumują się przez cały trening. |
+| **❚❚ Pauza** / **▶ Wznów** | Wstrzymuje licznik programu. Domyślnie zatrzymuje taśmę: bieżnia zeruje wtedy nachylenie, więc po wznowieniu taśma rusza, a aplikacja ustawia z powrotem nachylenie i prędkość odcinka. W **Ustawieniach → Pauza** możesz zamiast tego wybrać zwolnienie do najniższej prędkości (1 km/h): nachylenie zostaje, a wznowienie jest natychmiastowe. Kalorie sumują się przez cały trening. |
 | **■ Stop** | Natychmiast zatrzymuje taśmę i kończy program. |
 | **◀ Poprzedni odcinek** | W ciągu pierwszych 5 s odcinka przechodzi do poprzedniego, później zaczyna bieżący od nowa. |
 | **Następny odcinek ▶** | Pomija resztę bieżącego odcinka. |
@@ -187,6 +187,7 @@ Wpis usuniesz przyciskiem **✕** (kliknij dwa razy). Historia jest w pamięci p
 |---|---|---|
 | Opóźnienie po starcie taśmy | 4 s | Czas między komendą start a ustawieniem prędkości odcinka. Bieżnia po starcie odlicza 3 s. |
 | Po zakończeniu programu | zatrzymaj taśmę | Albo „zostaw wolny marsz”: najniższa prędkość i nachylenie 0. |
+| Pauza | zatrzymaj taśmę | Albo „zwolnij do najniższej prędkości”: taśma jedzie 1 km/h, nachylenie zostaje, wznowienie bez odliczania. |
 | Kąt przy najwyższym poziomie nachylenia | 6° | Służy tylko do przeliczania poziomów na %. Możesz to zmierzyć: ustaw poziom 15 i połóż telefon na pasie (iPhone: aplikacja **Miarka → Poziomica**). |
 | Duży krok ręcznej prędkości | 0,5 km/h | O ile zmieniają prędkość zewnętrzne przyciski (mały krok to zawsze 0,1 km/h). |
 | Sygnał dźwiękowy 3-2-1 | włączony | Krótkie sygnały przed zmianą odcinka. |

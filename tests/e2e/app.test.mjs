@@ -136,6 +136,27 @@ test("pauza z aplikacji zatrzymuje taśmę, Wznów przywraca nachylenie i prędk
   await ctx.close();
 });
 
+test("wolna pauza: taśma zwalnia do minimum, nachylenie zostaje, Wznów od razu wraca do prędkości", async () => {
+  const prog = { ...TEST_PROGRAM, segments: TEST_PROGRAM.segments.map(s => ({ ...s, dur: 30 })) };
+  const { page, ctx, errors } = await env.openApp({ programs: [prog], settings: { pauseMode: "slow" } });
+  await connect(page);
+  await page.click("#btnStart");
+  await until(page, () => window.__ble.speed === 6 && window.__ble.incline === 2);
+  const n = (await sent(page)).length;
+  await page.click("#btnPause");
+  await until(page, () => window.__ble.speed === 1);
+  assert.deepEqual(hex((await sent(page)).slice(n)), ["02 64 00"], "tylko prędkość 1,0 km/h, bez stopu");
+  assert.equal(await page.evaluate(() => window.__ble.incline), 2, "nachylenie bez zmian");
+  assert.match(await page.textContent("#phaseMsg"), /najwolniej \(1,0 km\/h\)/);
+  const m = (await sent(page)).length;
+  await page.click("#btnResume");
+  await until(page, () => window.__ble.speed === 6);
+  assert.ok(!hex((await sent(page)).slice(m)).includes("07"), "bez komendy start");
+  await page.click("#btnStop");
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});
+
 test("tryb chodzenia: ostrzeżenie i przycięcie prędkości do 6 km/h", async () => {
   const { page, ctx, errors } = await env.openApp({ programs: [TEST_PROGRAM], mock: { speedMax: 6 } });
   await connect(page);

@@ -11,6 +11,7 @@ export function initSettingsView(store, app) {
   const fields = {
     setDelay: ["startDelay", "value"],
     setEnd: ["endAction", "value"],
+    setPause: ["pauseMode", "value"],
     setInclDeg: ["inclMaxDeg", "value"],
     setSpdStep: ["spdStep", "value"],
     setBeep: ["beep", "checked"],

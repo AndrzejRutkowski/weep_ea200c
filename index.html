@@ -224,6 +224,12 @@
             <option value="stop">zatrzymaj taśmę</option>
             <option value="cool">zostaw wolny marsz (najniższa prędkość, nachyl. 0)</option>
           </select></label>
+        <label class="inline">Pauza
+          <select id="setPause" style="min-width:0;flex:0 1 auto">
+            <option value="stop">zatrzymaj taśmę</option>
+            <option value="slow">zwolnij do najniższej prędkości (nachylenie bez zmian)</option>
+          </select></label>
+        <span class="hint" style="margin-top:-8px">Zatrzymanie jest bezpieczniejsze, gdy schodzisz z bieżni, ale bieżnia zeruje wtedy nachylenie i po wznowieniu znowu odlicza start. Przy wolnej pauzie taśma jedzie dalej (najmniej 1 km/h), a wznowienie jest natychmiastowe – dobre na krótki oddech bez schodzenia.</span>
         <label class="inline">Kąt przy najwyższym poziomie nachylenia (°)
           <input id="setInclDeg" type="number" min="1" max="20" step="0.1"></label>
         <span class="hint" style="margin-top:-8px">Służy tylko do przeliczania poziomów na %. Według sklepu WEEP to 6°. Możesz to zmierzyć: ustaw najwyższy poziom i połóż telefon na pasie (iPhone: aplikacja Miarka → Poziomica).</span>
@@ -282,7 +288,7 @@
         <li>Bieżnia odlicza 3 s i rusza, a po chwili strona ustawia prędkość i nachylenie pierwszego odcinka. Kolejne odcinki przestawiają się same.</li>
       </ol>
       <table>
-        <tr><td><kbd>❚❚ Pauza</kbd> / <kbd>▶ Wznów</kbd></td><td>Zatrzymuje taśmę i licznik programu. Po wznowieniu wracają nachylenie i prędkość bieżącego odcinka.</td></tr>
+        <tr><td><kbd>❚❚ Pauza</kbd> / <kbd>▶ Wznów</kbd></td><td>Wstrzymuje licznik programu i zatrzymuje taśmę albo, jeśli tak wybierzesz w Ustawieniach, zwalnia ją do najniższej prędkości. Po wznowieniu wracają nachylenie i prędkość bieżącego odcinka.</td></tr>
         <tr><td><kbd>■ Stop</kbd></td><td>Od razu zatrzymuje taśmę i kończy program.</td></tr>
         <tr><td><kbd>◀ Poprzedni odcinek</kbd></td><td>W ciągu pierwszych 5 s przechodzi do poprzedniego odcinka, później zaczyna bieżący od nowa.</td></tr>
         <tr><td><kbd>Następny odcinek ▶</kbd></td><td>Pomija resztę bieżącego odcinka.</td></tr>
@@ -332,6 +338,7 @@
       <ul>
         <li><b>Opóźnienie po starcie taśmy</b> (4 s): ile strona czeka po komendzie start, zanim ustawi prędkość.</li>
         <li><b>Po zakończeniu programu:</b> zatrzymaj taśmę albo zostaw wolny marsz.</li>
+        <li><b>Pauza:</b> zatrzymaj taśmę albo zwolnij do najniższej prędkości (nachylenie zostaje, wznowienie od razu).</li>
         <li><b>Kąt przy najwyższym poziomie</b> (6°): służy tylko do przeliczania poziomów na %. Zmierzysz go telefonem: poziom 15, telefon na pasie, aplikacja Miarka → Poziomica.</li>
         <li><b>Duży krok ręcznej prędkości</b> (mały krok to zawsze 0,1 km/h), <b>sygnał 3-2-1</b> i <b>komunikat głosowy</b> przy zmianie odcinka.</li>
         <li><b>Aktualizacje:</b> gdy pojawi się nowa wersja, na dole ekranu wyświetli się pasek z przyciskiem <kbd>Aktualizuj</kbd>. W trakcie treningu pasek czeka do jego końca. Numer wersji i przycisk <kbd>Sprawdź aktualizacje</kbd> są w Ustawieniach → Aplikacja.</li>

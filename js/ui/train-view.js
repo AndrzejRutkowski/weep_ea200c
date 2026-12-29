@@ -179,7 +179,9 @@ export function initTrainView(store, app) {
         {
           starting: `Start taśmy… prędkość odcinka za ${wait} s`,
           resuming: `Wznawianie… ${wait} s`,
-          paused: `Pauza${w.pausedBy ? ` (${w.pausedBy})` : ""}`,
+          paused: w.slowPause
+            ? `Pauza – taśma jedzie najwolniej (${fmtNum(st.treadmill.speedRange.min)} km/h), nachylenie bez zmian`
+            : `Pauza${w.pausedBy ? ` (${w.pausedBy})` : ""}`,
           running: ""
         }[w.phase] ?? ""
       );
