@@ -121,7 +121,7 @@ test("pilot: zatrzymanie i start z bieżni bez wysyłania komend", () => {
   advance(w, 2);
   assert.deepEqual(w.remotePause(), []);
   assert.equal(w.phase, "paused");
-  assert.equal(w.pausedBy, "z bieżni lub pilota");
+  assert.equal(w.pausedBy, "remote");
   assert.deepEqual(w.remoteStart(), []);
   assert.equal(w.phase, "resuming");
 });
@@ -132,7 +132,7 @@ test("rozłączenie wstrzymuje trening, ponowne połączenie zmienia komunikat",
   w.disconnected();
   assert.equal(w.phase, "paused");
   w.reconnected();
-  assert.match(w.pausedBy, /kliknij Wznów/);
+  assert.equal(w.pausedBy, "reconnected");
 });
 
 test("poprzedni / następny odcinek i +1 min", () => {

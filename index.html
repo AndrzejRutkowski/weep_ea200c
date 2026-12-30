@@ -8,62 +8,62 @@
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="Weep EA200C">
-<title>Bieżnia Weep EA200C</title>
+<title data-i18n="html.appTitle">Bieżnia Weep EA200C</title>
 <link rel="stylesheet" href="css/app.css">
 <script type="module" src="js/main.js"></script>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>Bieżnia Weep EA200C</h1>
+    <h1 data-i18n="html.appTitle">Bieżnia Weep EA200C</h1>
     <span class="pill"><span class="dot" id="connDot"></span><span id="connText">Niepołączona</span></span>
     <span class="spacer"></span>
     <button id="btnConnect" class="primary">Połącz z bieżnią</button>
-    <button id="btnDisconnect" class="hidden">Rozłącz</button>
+    <button id="btnDisconnect" class="hidden" data-i18n="html.disconnect">Rozłącz</button>
   </header>
 
-  <div id="noBt" class="warnbox hidden">
+  <div id="noBt" class="warnbox hidden" data-i18n="html.noBt">
     Ta przeglądarka nie obsługuje Web Bluetooth. Na komputerze użyj <b>Chrome</b> lub <b>Edge</b> (Safari nie działa),
     na iPhonie darmowej przeglądarki <b>Bluefy</b>. Edytor programów działa mimo to.
   </div>
 
   <div id="connHelp" class="warnbox hidden" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-    <span style="flex:1;min-width:240px">Nie było bieżni na liście? Po dłuższej przerwie przeglądarka czasem przestaje ją
+    <span style="flex:1;min-width:240px" data-i18n="html.connHelp">Nie było bieżni na liście? Po dłuższej przerwie przeglądarka czasem przestaje ją
       widzieć. Pomaga odświeżenie aplikacji – programy, historia i log zostaną. Jeśli to nie wystarczy, wyłącz i włącz
       Bluetooth w komputerze.</span>
-    <button id="btnReloadApp" class="sm primary">Odśwież aplikację</button>
-    <button id="btnConnHelpClose" class="sm ghost" title="Zamknij">✕</button>
+    <button id="btnReloadApp" class="sm primary" data-i18n="html.reloadApp">Odśwież aplikację</button>
+    <button id="btnConnHelpClose" class="sm ghost" title="Zamknij" data-i18n-title="html.close">✕</button>
   </div>
 
   <div id="firstRun" class="okbox hidden" style="display:flex;gap:10px;align-items:center">
-    <span style="flex:1">Pierwszy raz tutaj? Krótka instrukcja jest w zakładce <b>Pomoc</b>.</span>
-    <button id="btnFirstHelp" class="sm">Pokaż</button>
-    <button id="btnFirstClose" class="sm ghost" title="Zamknij">✕</button>
+    <span style="flex:1" data-i18n="html.firstRun">Pierwszy raz tutaj? Krótka instrukcja jest w zakładce <b>Pomoc</b>.</span>
+    <button id="btnFirstHelp" class="sm" data-i18n="html.show">Pokaż</button>
+    <button id="btnFirstClose" class="sm ghost" title="Zamknij" data-i18n-title="html.close">✕</button>
   </div>
 
   <div class="tabs">
-    <button data-tab="train" class="active">Trening</button>
-    <button data-tab="programs">Programy</button>
-    <button data-tab="history">Historia</button>
-    <button data-tab="settings">Ustawienia</button>
-    <button data-tab="help">Pomoc</button>
+    <button data-i18n="html.tab.train" data-tab="train" class="active">Trening</button>
+    <button data-i18n="html.tab.programs" data-tab="programs">Programy</button>
+    <button data-i18n="html.tab.history" data-tab="history">Historia</button>
+    <button data-i18n="html.tab.settings" data-tab="settings">Ustawienia</button>
+    <button data-i18n="html.tab.help" data-tab="help">Pomoc</button>
   </div>
 
   <!-- ============ TRENING ============ -->
   <section id="tab-train">
     <div class="panel">
       <div class="grid stats">
-        <div class="stat hero"><div class="l">Prędkość</div><div class="v"><span id="sSpeed">–</span><span class="u">km/h</span></div></div>
-        <div class="stat hero2"><div class="l">Nachylenie</div><div class="v"><span class="u" style="margin:0 3px 0 0">poz.</span><span id="sIncl">–</span></div><div class="l" id="sInclX">&nbsp;</div></div>
-        <div class="stat"><div class="l">Czas programu</div><div class="v" id="sTime">0:00</div></div>
-        <div class="stat"><div class="l">Dystans</div><div class="v"><span id="sDist">0,00</span><span class="u">km</span></div></div>
-        <div class="stat"><div class="l">Kalorie</div><div class="v"><span id="sKcal">–</span><span class="u">kcal</span></div></div>
-        <div class="stat"><div class="l">Tętno</div><div class="v"><span id="sHr">–</span><span class="u">bpm</span></div></div>
+        <div class="stat hero"><div class="l" data-i18n="html.speed">Prędkość</div><div class="v"><span id="sSpeed">–</span><span class="u">km/h</span></div></div>
+        <div class="stat hero2"><div class="l" data-i18n="html.incline">Nachylenie</div><div class="v"><span class="u" style="margin:0 3px 0 0" data-i18n="html.lvl">poz.</span><span id="sIncl">–</span></div><div class="l" id="sInclX">&nbsp;</div></div>
+        <div class="stat"><div class="l" data-i18n="html.progTime">Czas programu</div><div class="v" id="sTime">0:00</div></div>
+        <div class="stat"><div class="l" data-i18n="html.distance">Dystans</div><div class="v"><span id="sDist">0,00</span><span class="u">km</span></div></div>
+        <div class="stat"><div class="l" data-i18n="html.calories">Kalorie</div><div class="v"><span id="sKcal">–</span><span class="u">kcal</span></div></div>
+        <div class="stat"><div class="l" data-i18n="html.hr">Tętno</div><div class="v"><span id="sHr">–</span><span class="u">bpm</span></div></div>
       </div>
     </div>
 
     <div class="panel">
-      <h2>Program</h2>
+      <h2 data-i18n="html.program">Program</h2>
       <div class="row" style="margin-bottom:10px">
         <select id="selProgram"></select>
         <span class="hint" id="progInfo"></span>
@@ -72,7 +72,7 @@
         <svg class="profile" id="profileTrain"></svg>
         <div class="tip hidden" id="segTip"></div>
       </div>
-      <div class="legend"><span style="--c:#9be15d">prędkość [km/h]</span><span style="--c:#4cc3ff">nachylenie [<b id="inclScale" style="font-weight:inherit">poz. 0–15</b>]</span></div>
+      <div class="legend"><span style="--c:#9be15d" data-i18n="html.legendSpeed">prędkość [km/h]</span><span style="--c:#4cc3ff"><span data-i18n="html.legendIncline">nachylenie</span> [<b id="inclScale" style="font-weight:inherit">poz. 0–15</b>]</span></div>
 
       <div id="segBox" class="seg hidden" style="margin-top:12px">
         <div class="now">
@@ -82,9 +82,9 @@
           <div class="bar"><div id="segBar"></div></div>
         </div>
         <div class="next">
-          <div class="n">Następnie</div>
+          <div class="n" data-i18n="html.next">Następnie</div>
           <div id="segNext">–</div>
-          <div style="margin-top:8px">Do końca: <b id="progRemain">–</b></div>
+          <div style="margin-top:8px"><span data-i18n="html.toEnd">Do końca:</span> <b id="progRemain">–</b></div>
         </div>
       </div>
       <div id="phaseMsg" class="hint" style="margin-top:10px"></div>
@@ -92,42 +92,42 @@
       <div id="summary" class="okbox summary hidden" style="margin-top:12px"></div>
 
       <div class="ctrl" style="margin-top:12px">
-        <button id="btnStart" class="primary big">▶ Start programu</button>
-        <button id="btnPause" class="big hidden">❚❚ Pauza</button>
-        <button id="btnResume" class="primary big hidden">▶ Wznów</button>
-        <button id="btnStop" class="danger big">■ Stop</button>
+        <button id="btnStart" class="primary big" data-i18n="html.startProgram">▶ Start programu</button>
+        <button id="btnPause" class="big hidden" data-i18n="html.pause">❚❚ Pauza</button>
+        <button id="btnResume" class="primary big hidden" data-i18n="html.resume">▶ Wznów</button>
+        <button id="btnStop" class="danger big" data-i18n="html.stop">■ Stop</button>
       </div>
       <div class="row" style="margin-top:8px">
-        <button id="btnPrev" class="sm" disabled>◀ Poprzedni odcinek</button>
-        <button id="btnNext" class="sm" disabled>Następny odcinek ▶</button>
-        <button id="btnPlus" class="sm" disabled>+1 min do odcinka</button>
+        <button id="btnPrev" class="sm" disabled data-i18n="html.prevSeg">◀ Poprzedni odcinek</button>
+        <button id="btnNext" class="sm" disabled data-i18n="html.nextSeg">Następny odcinek ▶</button>
+        <button id="btnPlus" class="sm" disabled data-i18n="html.plusMin">+1 min do odcinka</button>
       </div>
     </div>
 
     <div class="panel">
-      <h2>Sterowanie ręczne</h2>
+      <h2 data-i18n="html.manual">Sterowanie ręczne</h2>
       <div class="manual">
         <div class="knob speed">
           <div class="steps">
-            <button id="spdDownBig" class="big" title="Zwolnij o duży krok">−0,5</button>
-            <button id="spdDown" title="Zwolnij o 0,1 km/h">−0,1</button>
+            <button id="spdDownBig" class="big" title="Zwolnij o duży krok" data-i18n-title="html.slowerBig">−0,5</button>
+            <button id="spdDown" title="Zwolnij o 0,1 km/h" data-i18n-title="html.slowerSmall">−0,1</button>
           </div>
-          <div class="val"><div class="lbl">Prędkość</div><span id="mSpeed">–</span> <span class="hint">km/h</span></div>
+          <div class="val"><div class="lbl" data-i18n="html.speed">Prędkość</div><span id="mSpeed">–</span> <span class="hint">km/h</span></div>
           <div class="steps">
-            <button id="spdUp" title="Przyspiesz o 0,1 km/h">+0,1</button>
-            <button id="spdUpBig" class="big" title="Przyspiesz o duży krok">+0,5</button>
+            <button id="spdUp" title="Przyspiesz o 0,1 km/h" data-i18n-title="html.fasterSmall">+0,1</button>
+            <button id="spdUpBig" class="big" title="Przyspiesz o duży krok" data-i18n-title="html.fasterBig">+0,5</button>
           </div>
         </div>
         <div class="knob">
-          <button id="incDown" class="big" title="Nachylenie o poziom niżej">−</button>
-          <div class="val"><div class="lbl">Nachylenie</div><span class="hint">poz.</span> <span id="mIncl">–</span><div class="hint" id="mInclX" style="font-size:12px;font-weight:400">&nbsp;</div></div>
-          <button id="incUp" class="big" title="Nachylenie o poziom wyżej">+</button>
+          <button id="incDown" class="big" title="Nachylenie o poziom niżej" data-i18n-title="html.inclDown">−</button>
+          <div class="val"><div class="lbl" data-i18n="html.incline">Nachylenie</div><span class="hint" data-i18n="html.lvl">poz.</span> <span id="mIncl">–</span><div class="hint" id="mInclX" style="font-size:12px;font-weight:400">&nbsp;</div></div>
+          <button id="incUp" class="big" title="Nachylenie o poziom wyżej" data-i18n-title="html.inclUp">+</button>
         </div>
       </div>
       <div class="row" style="margin-top:10px">
-        <button id="btnBeltStart">Start taśmy</button>
-        <button id="btnBeltPause">Pauza taśmy</button>
-        <span class="hint">W trakcie programu zmiana ręczna obowiązuje do końca bieżącego odcinka.</span>
+        <button id="btnBeltStart" data-i18n="html.beltStart">Start taśmy</button>
+        <button id="btnBeltPause" data-i18n="html.beltPause">Pauza taśmy</button>
+        <span class="hint" data-i18n="html.manualHint">W trakcie programu zmiana ręczna obowiązuje do końca bieżącego odcinka.</span>
       </div>
     </div>
   </section>
@@ -136,49 +136,49 @@
   <section id="tab-programs" class="hidden">
     <div class="ed-layout">
       <div class="panel">
-        <h2>Twoje programy</h2>
+        <h2 data-i18n="html.yourPrograms">Twoje programy</h2>
         <div class="plist" id="plist"></div>
         <div class="row" style="margin-top:10px">
-          <button id="btnNewProg" class="sm">+ Nowy</button>
-          <button id="btnDupProg" class="sm">Duplikuj</button>
-          <button id="btnDelProg" class="sm">Usuń</button>
+          <button id="btnNewProg" class="sm" data-i18n="html.new">+ Nowy</button>
+          <button id="btnDupProg" class="sm" data-i18n="html.duplicate">Duplikuj</button>
+          <button id="btnDelProg" class="sm" data-i18n="html.delete">Usuń</button>
         </div>
       </div>
       <div class="panel">
-        <h2>Edycja</h2>
+        <h2 data-i18n="html.edit">Edycja</h2>
         <div class="row" style="margin-bottom:10px">
-          <input id="edName" placeholder="Nazwa programu" style="flex:1;min-width:200px">
+          <input id="edName" placeholder="Nazwa programu" data-i18n-placeholder="html.programName" style="flex:1;min-width:200px">
         </div>
         <svg class="profile" id="profileEdit"></svg>
         <div class="hint" id="edInfo" style="margin:6px 0 8px"></div>
-        <div class="segrow seghead"><div></div><div>Nazwa odcinka</div><div>Czas (m:ss)</div><div>km/h</div><div id="edInclHead">Nachyl. (poz.)</div><div></div></div>
+        <div class="segrow seghead"><div></div><div data-i18n="html.segName">Nazwa odcinka</div><div data-i18n="html.segTime">Czas (m:ss)</div><div>km/h</div><div id="edInclHead" data-i18n="html.segIncl">Nachyl. (poz.)</div><div></div></div>
         <div id="segList"></div>
         <div class="row" style="margin-top:10px">
-          <button id="btnAddSeg" class="sm">+ Dodaj odcinek</button>
+          <button id="btnAddSeg" class="sm" data-i18n="html.addSeg">+ Dodaj odcinek</button>
         </div>
         <div class="gen">
-          <b>Generator interwałów:</b>
-          <span>powtórz</span><input id="gN" type="number" min="1" value="6">
-          <span>× szybko</span><input id="gW" value="1:00" title="czas">
+          <b data-i18n="html.gen">Generator interwałów:</b>
+          <span data-i18n="html.genRepeat">powtórz</span><input id="gN" type="number" min="1" value="6">
+          <span data-i18n="html.genFast">× szybko</span><input id="gW" value="1:00" title="czas" data-i18n-title="html.time">
           <input id="gWs" type="number" step="0.1" value="9" title="km/h"><span>km/h</span>
-          <span>+ wolno</span><input id="gR" value="2:00" title="czas">
+          <span data-i18n="html.genSlow">+ wolno</span><input id="gR" value="2:00" title="czas" data-i18n-title="html.time">
           <input id="gRs" type="number" step="0.1" value="5" title="km/h"><span>km/h</span>
-          <span>nachyl. (poz.)</span><input id="gI" type="number" step="1" value="0">
-          <button id="btnGen" class="sm">Dodaj na końcu</button>
+          <span data-i18n="html.genIncl">nachyl. (poz.)</span><input id="gI" type="number" step="1" value="0">
+          <button id="btnGen" class="sm" data-i18n="html.genAdd">Dodaj na końcu</button>
         </div>
-        <p class="hint">Zmiany zapisują się automatycznie w tej przeglądarce. Zrób eksport, żeby mieć kopię albo przenieść programy na inne urządzenie.</p>
+        <p class="hint" data-i18n="html.autosave">Zmiany zapisują się automatycznie w tej przeglądarce. Zrób eksport, żeby mieć kopię albo przenieść programy na inne urządzenie.</p>
       </div>
     </div>
     <div class="panel">
-      <h2>Eksport / import</h2>
+      <h2 data-i18n="html.io">Eksport / import</h2>
       <div class="row">
-        <button id="btnExportFile" class="sm">Pobierz plik .json</button>
-        <button id="btnExportCopy" class="sm">Kopiuj JSON</button>
+        <button id="btnExportFile" class="sm" data-i18n="html.exportFile">Pobierz plik .json</button>
+        <button id="btnExportCopy" class="sm" data-i18n="html.exportCopy">Kopiuj JSON</button>
         <label class="sm" style="display:inline-flex"><input id="fileImport" type="file" accept=".json,application/json" style="max-width:220px"></label>
       </div>
-      <textarea id="jsonBox" placeholder="Tu możesz wkleić JSON z programami i kliknąć „Importuj z pola”" style="margin-top:10px"></textarea>
+      <textarea id="jsonBox" data-i18n-placeholder="html.jsonPlaceholder" placeholder="Tu możesz wkleić JSON z programami i kliknąć „Importuj z pola”" style="margin-top:10px"></textarea>
       <div class="row" style="margin-top:8px">
-        <button id="btnImportText" class="sm">Importuj z pola (dodaj)</button>
+        <button id="btnImportText" class="sm" data-i18n="html.importText">Importuj z pola (dodaj)</button>
         <span class="hint" id="ioMsg"></span>
       </div>
     </div>
@@ -187,76 +187,79 @@
   <!-- ============ HISTORIA ============ -->
   <section id="tab-history" class="hidden">
     <div class="panel">
-      <h2>Podsumowanie</h2>
+      <h2 data-i18n="html.summary">Podsumowanie</h2>
       <div class="grid hstats" id="hStats"></div>
     </div>
     <div class="panel">
       <div class="row" style="justify-content:space-between;margin-bottom:10px">
         <h2 id="hChartTitle" style="margin:0">Dystans – ostatnie 8 tygodni</h2>
-        <div class="segctl" id="hGroup" role="group" aria-label="Grupowanie">
-          <button class="sm" data-g="day">Dni</button><button class="sm" data-g="week">Tygodnie</button><button class="sm" data-g="month">Miesiące</button>
+        <div class="segctl" id="hGroup" role="group" aria-label="Grupowanie" data-i18n-aria="html.grouping">
+          <button class="sm" data-g="day" data-i18n="html.days">Dni</button><button class="sm" data-g="week" data-i18n="html.weeks">Tygodnie</button><button class="sm" data-g="month" data-i18n="html.months">Miesiące</button>
         </div>
       </div>
       <div class="weeks" id="hWeeks"></div>
     </div>
     <div class="panel">
-      <h2>Treningi <span id="hCount" class="count"></span></h2>
+      <h2><span data-i18n="html.workouts">Treningi</span> <span id="hCount" class="count"></span></h2>
       <div id="hList" class="scrollbox"></div>
       <div class="row" style="margin-top:12px">
-        <button id="btnHistExport" class="sm">Pobierz kopię historii (.json)</button>
+        <button id="btnHistExport" class="sm" data-i18n="html.histExport">Pobierz kopię historii (.json)</button>
         <label class="sm" style="display:inline-flex"><input id="histImport" type="file" accept=".json,application/json" style="max-width:220px"></label>
         <span class="hint" id="hMsg"></span>
       </div>
-      <p class="hint">Zapisują się treningi z programu trwające co najmniej minutę. Historia jest w pamięci tej przeglądarki, więc warto czasem pobrać jej kopię.</p>
+      <p class="hint" data-i18n="html.histHint">Zapisują się treningi z programu trwające co najmniej minutę. Historia jest w pamięci tej przeglądarki, więc warto czasem pobrać jej kopię.</p>
     </div>
   </section>
 
   <!-- ============ USTAWIENIA ============ -->
   <section id="tab-settings" class="hidden">
     <div class="panel">
-      <h2>Ustawienia</h2>
+      <h2 data-i18n="html.tab.settings">Ustawienia</h2>
       <div class="grid" style="gap:12px">
-        <label class="inline">Opóźnienie po starcie taśmy (s)
+        <label class="inline"><span data-i18n="html.setDelay">Opóźnienie po starcie taśmy (s)</span>
           <input id="setDelay" type="number" min="0" max="15" step="1"></label>
-        <span class="hint" style="margin-top:-8px">Bieżnia po komendzie „start” zwykle odlicza 3 s. Dopiero potem aplikacja ustawia prędkość odcinka.</span>
-        <label class="inline">Po zakończeniu programu
+        <span class="hint" style="margin-top:-8px" data-i18n="html.setDelayHint">Bieżnia po komendzie „start” zwykle odlicza 3 s. Dopiero potem aplikacja ustawia prędkość odcinka.</span>
+        <label class="inline"><span data-i18n="html.setEnd">Po zakończeniu programu</span>
           <select id="setEnd" style="min-width:0;flex:0 1 auto">
-            <option value="stop">zatrzymaj taśmę</option>
-            <option value="cool">zostaw wolny marsz (najniższa prędkość, nachyl. 0)</option>
+            <option value="stop" data-i18n="html.stopBelt">zatrzymaj taśmę</option>
+            <option value="cool" data-i18n="html.setEndCool">zostaw wolny marsz (najniższa prędkość, nachyl. 0)</option>
           </select></label>
-        <label class="inline">Pauza
+        <label class="inline"><span data-i18n="html.setPause">Pauza</span>
           <select id="setPause" style="min-width:0;flex:0 1 auto">
-            <option value="stop">zatrzymaj taśmę</option>
-            <option value="slow">zwolnij do najniższej prędkości (nachylenie bez zmian)</option>
+            <option value="stop" data-i18n="html.stopBelt">zatrzymaj taśmę</option>
+            <option value="slow" data-i18n="html.setPauseSlow">zwolnij do najniższej prędkości (nachylenie bez zmian)</option>
           </select></label>
-        <span class="hint" style="margin-top:-8px">Zatrzymanie jest bezpieczniejsze, gdy schodzisz z bieżni, ale bieżnia zeruje wtedy nachylenie i po wznowieniu znowu odlicza start. Przy wolnej pauzie taśma jedzie dalej (najmniej 1 km/h), a wznowienie jest natychmiastowe – dobre na krótki oddech bez schodzenia.</span>
-        <label class="inline">Kąt przy najwyższym poziomie nachylenia (°)
+        <span class="hint" style="margin-top:-8px" data-i18n="html.setPauseHint">Zatrzymanie jest bezpieczniejsze, gdy schodzisz z bieżni, ale bieżnia zeruje wtedy nachylenie i po wznowieniu znowu odlicza start. Przy wolnej pauzie taśma jedzie dalej (najmniej 1 km/h), a wznowienie jest natychmiastowe – dobre na krótki oddech bez schodzenia.</span>
+        <label class="inline"><span data-i18n="html.setInclDeg">Kąt przy najwyższym poziomie nachylenia (°)</span>
           <input id="setInclDeg" type="number" min="1" max="20" step="0.1"></label>
-        <span class="hint" style="margin-top:-8px">Służy tylko do przeliczania poziomów na %. Według sklepu WEEP to 6°. Możesz to zmierzyć: ustaw najwyższy poziom i połóż telefon na pasie (iPhone: aplikacja Miarka → Poziomica).</span>
-        <label class="inline">Duży krok ręcznej prędkości (km/h)
+        <span class="hint" style="margin-top:-8px" data-i18n="html.setInclDegHint">Służy tylko do przeliczania poziomów na %. Według sklepu WEEP to 6°. Możesz to zmierzyć: ustaw najwyższy poziom i połóż telefon na pasie (iPhone: aplikacja Miarka → Poziomica).</span>
+        <label class="inline"><span data-i18n="html.setSpdStep">Duży krok ręcznej prędkości (km/h)</span>
           <input id="setSpdStep" type="number" min="0.1" max="2" step="0.1"></label>
-        <label class="inline"><input id="setBeep" type="checkbox"> Sygnał dźwiękowy 3-2-1 przed zmianą odcinka</label>
-        <label class="inline"><input id="setVoice" type="checkbox"> Komunikat głosowy przy zmianie odcinka</label>
+        <label class="inline"><input id="setBeep" type="checkbox"> <span data-i18n="html.setBeep">Sygnał dźwiękowy 3-2-1 przed zmianą odcinka</span></label>
+        <label class="inline"><input id="setVoice" type="checkbox"> <span data-i18n="html.setVoice">Komunikat głosowy przy zmianie odcinka</span></label>
+        <label class="inline"><span data-i18n="html.setLang">Język / Language</span>
+          <select id="setLang" style="min-width:0;flex:0 1 auto"></select></label>
+        <span class="hint hidden" style="margin-top:-8px" id="langMsg"></span>
       </div>
     </div>
     <div class="panel">
-      <h2>Bieżnia</h2>
-      <div class="kv" id="devInfo"><div>Status</div><div>niepołączona</div></div>
+      <h2 data-i18n="html.treadmill">Bieżnia</h2>
+      <div class="kv" id="devInfo"></div>
       <details style="margin-top:12px">
-        <summary>Log Bluetooth (do diagnostyki)</summary>
+        <summary data-i18n="html.logTitle">Log Bluetooth (do diagnostyki)</summary>
         <pre class="log" id="log"></pre>
         <div class="row" style="margin-top:6px">
-          <button id="btnCopyLog" class="sm">Kopiuj log</button>
-          <button id="btnClearLog" class="sm ghost">Wyczyść log</button>
-          <span class="hint">Log zostaje po przeładowaniu i ponownym otwarciu aplikacji (ostatnie 500 linii).</span>
+          <button id="btnCopyLog" class="sm" data-i18n="html.copyLog">Kopiuj log</button>
+          <button id="btnClearLog" class="sm ghost" data-i18n="html.clearLog">Wyczyść log</button>
+          <span class="hint" data-i18n="html.logHint">Log zostaje po przeładowaniu i ponownym otwarciu aplikacji (ostatnie 500 linii).</span>
         </div>
       </details>
     </div>
     <div class="panel">
-      <h2>Aplikacja</h2>
+      <h2 data-i18n="html.app">Aplikacja</h2>
       <div class="row">
-        <span>Wersja: <b id="appVersion">–</b></span>
-        <button id="btnCheckUpd" class="sm">Sprawdź aktualizacje</button>
+        <span><span data-i18n="html.version">Wersja:</span> <b id="appVersion">–</b></span>
+        <button id="btnCheckUpd" class="sm" data-i18n="html.checkUpd">Sprawdź aktualizacje</button>
         <span class="hint" id="updMsg"></span>
       </div>
     </div>
@@ -264,6 +267,7 @@
 
   <!-- ============ POMOC ============ -->
   <section id="tab-help" class="hidden help">
+  <div id="helpContent">
     <div class="panel">
       <h2>Jak to działa</h2>
       <p style="margin-top:0">Tworzysz własne programy (odcinki z czasem, prędkością i nachyleniem), a strona łączy się z bieżnią przez Bluetooth i sama przestawia ją między odcinkami. Programy zapisują się automatycznie w tej przeglądarce.</p>
@@ -341,6 +345,7 @@
         <li><b>Pauza:</b> zatrzymaj taśmę albo zwolnij do najniższej prędkości (nachylenie zostaje, wznowienie od razu).</li>
         <li><b>Kąt przy najwyższym poziomie</b> (6°): służy tylko do przeliczania poziomów na %. Zmierzysz go telefonem: poziom 15, telefon na pasie, aplikacja Miarka → Poziomica.</li>
         <li><b>Duży krok ręcznej prędkości</b> (mały krok to zawsze 0,1 km/h), <b>sygnał 3-2-1</b> i <b>komunikat głosowy</b> przy zmianie odcinka.</li>
+        <li><b>Język:</b> automatycznie (język przeglądarki) albo wybrany z listy: polski, angielski, niemiecki, hiszpański. Zmiana przeładowuje aplikację.</li>
         <li><b>Aktualizacje:</b> gdy pojawi się nowa wersja, na dole ekranu wyświetli się pasek z przyciskiem <kbd>Aktualizuj</kbd>. W trakcie treningu pasek czeka do jego końca. Numer wersji i przycisk <kbd>Sprawdź aktualizacje</kbd> są w Ustawieniach → Aplikacja.</li>
       </ul>
     </details>
@@ -348,7 +353,7 @@
     <details>
       <summary>7. Gdy coś nie działa</summary>
       <table>
-        <tr><td>Nie widać bieżni</td><td>Zamknij FitShow. Jeśli bieżnia była już połączona, a po dłuższej przerwie zniknęła z listy, odśwież aplikację (<kbd>Cmd+R</kbd> albo przycisk <kbd>Odśwież aplikację</kbd>, który wtedy się pojawi). Na Macu sprawdź, czy przeglądarka ma dostęp do Bluetooth (Ustawienia systemowe → Prywatność i ochrona → Bluetooth). Jeśli to nie pomaga, wyłącz i włącz Bluetooth w Centrum sterowania.</td></tr>
+        <tr><td>Nie widać bieżni</td><td>Zamknij FitShow. Jeśli bieżnia była już połączona, a po dłuższej przerwie zniknęła z listy, odśwież aplikację (<kbd>Cmd+R</kbd> / <kbd>Ctrl+R</kbd> albo przycisk <kbd>Odśwież aplikację</kbd>, który wtedy się pojawi). Na Macu sprawdź, czy przeglądarka ma dostęp do Bluetooth (Ustawienia systemowe → Prywatność i ochrona → Bluetooth). Jeśli to nie pomaga, wyłącz i włącz Bluetooth w Centrum sterowania.</td></tr>
         <tr><td>Przycisk Połącz nieaktywny</td><td>Ta przeglądarka nie obsługuje Bluetooth. Użyj Chrome, Edge albo Bluefy.</td></tr>
         <tr><td>Maks. 6 km/h</td><td>Bieżnia jest w trybie chodzenia. Rozłóż poręcz.</td></tr>
         <tr><td>Rozłączenie</td><td>Program przechodzi w pauzę. Kliknij <kbd>Połącz ponownie</kbd>, potem <kbd>▶ Wznów</kbd>. Jeśli bieżnia nie odpowie w 10 s, przycisk zmieni się na <kbd>Połącz z bieżnią</kbd>. Wtedy wybierz ją z listy jeszcze raz.</td></tr>
@@ -361,13 +366,14 @@
       <b>Bezpieczeństwo:</b> zawsze przypinaj <b>klucz bezpieczeństwa</b> bieżni. Działa niezależnie od Bluetooth i przeglądarki. Przed treningiem przejrzyj program, zwłaszcza szybkie odcinki, i nie zostawiaj pracującej bieżni bez nadzoru.
     </div>
     <p class="hint">Pełna instrukcja: <a href="https://github.com/AndrzejRutkowski/weep_ea200c#readme" style="color:var(--accent2)">README w repozytorium</a>.</p>
+  </div>
   </section>
 </div>
 
 <div id="updBar" class="hidden" role="status">
-  <span class="txt">Dostępna jest nowa wersja aplikacji.</span>
-  <button id="btnUpdate" class="primary sm">Aktualizuj</button>
-  <button id="btnUpdLater" class="ghost sm" title="Przypomnij przy następnym otwarciu">Później</button>
+  <span class="txt" data-i18n="html.updAvailable">Dostępna jest nowa wersja aplikacji.</span>
+  <button id="btnUpdate" class="primary sm" data-i18n="html.update">Aktualizuj</button>
+  <button id="btnUpdLater" class="ghost sm" title="Przypomnij przy następnym otwarciu" data-i18n-title="html.updLaterTitle" data-i18n="html.later">Później</button>
 </div>
 
 </body>

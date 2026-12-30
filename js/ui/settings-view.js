@@ -2,6 +2,7 @@
 
 import { $, setHtml } from "./dom.js";
 import { escapeHtml } from "../util/format.js";
+import { LANGUAGES, t } from "../i18n/i18n.js";
 
 /**
  * @param {import("../app/store.js").Store<import("../app/controller.js").AppState>} store
@@ -23,6 +24,26 @@ export function initSettingsView(store, app) {
     for (const [id, [key, prop]] of Object.entries(fields)) $(id)[prop] = s[key];
   }
 
+  // język: zmiana przeładowuje stronę (wszystkie teksty od razu w nowym języku), ale nie w trakcie treningu
+  setHtml(
+    $("setLang"),
+    `<option value="auto">${escapeHtml(t("lang.auto"))}</option>` +
+      Object.entries(LANGUAGES)
+        .map(([code, name]) => `<option value="${code}">${escapeHtml(name)}</option>`)
+        .join("")
+  );
+  $("setLang").value = store.get().settings.lang;
+  $("setLang").addEventListener("change", () => {
+    if (app.isTrainingActive()) {
+      $("setLang").value = store.get().settings.lang;
+      $("langMsg").textContent = t("lang.notDuringWorkout");
+      $("langMsg").classList.remove("hidden");
+      return;
+    }
+    app.updateSettings({ lang: $("setLang").value });
+    window.location.reload();
+  });
+
   for (const [id, [key, prop]] of Object.entries(fields)) {
     $(id).addEventListener("change", () => {
       app.updateSettings({ [key]: $(id)[prop] });
@@ -31,22 +52,27 @@ export function initSettingsView(store, app) {
   }
 
   function renderDevice() {
-    const t = store.get().treadmill;
-    const connected = t.state === "connected";
-    const rows = [["Status", connected ? "połączona" : t.state === "connecting" ? "łączenie…" : "niepołączona"]];
-    if (t.name) rows.push(["Nazwa", t.name]);
-    for (const k of ["Producent", "Model", "Firmware", "Hardware", "Nr seryjny"])
-      if (t.info[k]) rows.push([k, t.info[k]]);
+    const tm = store.get().treadmill;
+    const connected = tm.state === "connected";
+    const state = connected ? "dev.connected" : tm.state === "connecting" ? "dev.connecting" : "dev.notConnected";
+    const rows = [[t("dev.status"), t(state)]];
+    if (tm.name) rows.push([t("dev.name"), tm.name]);
+    // klucze info pochodzą z modułu bieżni (po polsku)
+    const INFO = { Producent: "dev.maker", Model: "dev.model", Firmware: "dev.firmware", Hardware: "dev.hardware" };
+    INFO["Nr seryjny"] = "dev.serial";
+    for (const [k, key] of Object.entries(INFO)) if (tm.info[k]) rows.push([t(key), tm.info[k]]);
     if (connected) {
-      const sr = t.speedRange;
-      const ir = t.inclineRange;
-      rows.push(["Prędkość", `${sr.min}–${sr.max} km/h, krok ${sr.inc}${sr.known ? "" : " (domyślnie)"}`]);
-      rows.push(["Nachylenie", `${ir.min}–${ir.max}, krok ${ir.inc}${ir.known ? "" : " (domyślnie)"}`]);
+      const sr = tm.speedRange;
+      const ir = tm.inclineRange;
+      const def = known => (known ? "" : t("dev.default"));
+      const yes = v => t(v ? "dev.yes" : "dev.no");
+      rows.push([t("dev.speed"), t("dev.speedRange", { min: sr.min, max: sr.max, inc: sr.inc, def: def(sr.known) })]);
+      rows.push([t("dev.incline"), t("dev.inclRange", { min: ir.min, max: ir.max, inc: ir.inc, def: def(ir.known) })]);
       rows.push([
-        "Sterowanie",
-        t.canControl
-          ? `prędkość: ${t.canSpeed ? "tak" : "nie"}, nachylenie: ${t.canIncline ? "tak" : "nie"}`
-          : "brak (tylko odczyt)"
+        t("dev.control"),
+        tm.canControl
+          ? t("dev.controlWhat", { speed: yes(tm.canSpeed), incline: yes(tm.canIncline) })
+          : t("dev.readOnly")
       ]);
     }
     setHtml($("devInfo"), rows.map(([a, b]) => `<div>${a}</div><div>${escapeHtml(b)}</div>`).join(""));
@@ -62,7 +88,7 @@ export function initSettingsView(store, app) {
   $("btnCopyLog").onclick = async () => {
     try {
       await navigator.clipboard.writeText(store.get().log.join("\n"));
-      $("btnCopyLog").textContent = "Skopiowano";
+      $("btnCopyLog").textContent = t("log.copied");
     } catch {
       /* brak dostępu */
     }

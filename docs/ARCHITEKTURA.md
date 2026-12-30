@@ -12,13 +12,14 @@ Kod jest podzielony na warstwy. Każda warstwa zależy tylko od warstw pod nią:
  │ domain/  logika treningu     │ ftms/      Bluetooth FTMS           │
  │          programy, historia  │ storage/   localStorage             │
  ├──────────────────────────────┴─────────────────────────────────────┤
- │ util/      formatowanie, drobne funkcje                            │
+ │ util/      formatowanie, drobne funkcje   i18n/  tłumaczenia       │
  └────────────────────────────────────────────────────────────────────┘
 ```
 
 | Katalog | Zawartość | Zależy od DOM / przeglądarki? |
 |---|---|---|
 | `js/util/` | formatowanie liczb i czasu, `escapeHtml`, `uid` | nie |
+| `js/i18n/` | wybór języka, `t()` / `tp()`, słowniki i Pomoc w każdym języku | nie |
 | `js/domain/` | model programu, **silnik treningu**, historia, ustawienia, przeliczanie nachylenia | nie |
 | `js/ftms/protocol.js` | UUID, parsowanie pakietów FTMS, kodowanie komend | nie |
 | `js/ftms/treadmill.js` | klasa `Treadmill`: połączenie Web Bluetooth, kolejka komend, zdarzenia | Web Bluetooth |
@@ -99,6 +100,15 @@ Ta sama technika pozwala dodać np. tryb demonstracyjny bez sprzętu.
   1. zwiększ `SCHEMA_VERSION`,
   2. dopisz funkcję do `MIGRATIONS` (klucz = numer nowej wersji),
   3. dodaj test w `tests/unit/domain.test.mjs`.
+
+## Tłumaczenia (`js/i18n/`)
+
+- `i18n.js`: `detectLanguage()` (ustawienie albo język przeglądarki, inaczej angielski), `setLanguage()`, `t(klucz, parametry)` i `tp(klucz, liczba)` z odmianą przez `Intl.PluralRules`. Ustawia też separator dziesiętny w `fmtNum` (kropka po angielsku).
+- Słowniki są płaskie. `pl.js` ma teksty z kodu. Polskie teksty interfejsu są w `index.html`, a elementy mają atrybuty `data-i18n`, `data-i18n-title`, `data-i18n-placeholder` i `data-i18n-aria` z kluczami `html.*`. `en.js`, `de.js` i `es.js` mają oba rodzaje kluczy. Pomoc to osobne pliki `help-*.js` z gotowym HTML.
+- `ui/i18n-dom.js` tłumaczy HTML raz, przy starcie (`main.js` wywołuje go przed widokami). Zmiana języka zapisuje ustawienie i **przeładowuje stronę**, więc widoki nie muszą obsługiwać zmiany języka w locie.
+- Stan nie przechowuje gotowych komunikatów, tylko klucze (`notice`, `runWarning`, `summary`, `pausedBy`). Status w historii zostaje zapisany po polsku (`ukończony` itd.) dla zgodności ze starszymi danymi i jest tłumaczony przy wyświetlaniu.
+- Log Bluetooth jest po polsku w każdym języku – to narzędzie diagnostyczne.
+- `tests/unit/i18n.test.mjs` sprawdza, że każdy język ma wszystkie klucze (z `pl.js` i z `index.html`), nie ma nadmiarowych i używa tych samych parametrów.
 
 ## Service worker i wersje (`sw.js`, `tools/update-sw.mjs`)
 

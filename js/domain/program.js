@@ -2,6 +2,7 @@
 // Model programu treningowego: odcinki, wyliczenia, programy przykładowe, import i eksport.
 
 import { uid } from "../util/format.js";
+import { t } from "../i18n/i18n.js";
 
 /**
  * @typedef {object} Segment
@@ -32,15 +33,15 @@ export const programDistance = p => p.segments.reduce((a, s) => a + (s.speed * s
 export const segmentStart = (p, index) => p.segments.slice(0, index).reduce((a, s) => a + s.dur, 0);
 
 /**
- * Indeks odcinka trwającego w chwili t (s od startu programu).
+ * Indeks odcinka trwającego w chwili sec (s od startu programu).
  * @param {Program} p
- * @param {number} t
+ * @param {number} sec
  */
-export function segmentIndexAt(p, t) {
+export function segmentIndexAt(p, sec) {
   let acc = 0;
   for (let i = 0; i < p.segments.length; i++) {
     acc += p.segments[i].dur;
-    if (t < acc) return i;
+    if (sec < acc) return i;
   }
   return p.segments.length - 1;
 }
@@ -54,11 +55,11 @@ export function copyProgram(p, name) {
 export function newProgram() {
   return {
     id: uid(),
-    name: "Nowy program",
+    name: t("prog.newName"),
     segments: [
-      createSegment("Rozgrzewka", 300, 5, 0),
-      createSegment("Główna część", 1200, 7, 0),
-      createSegment("Schłodzenie", 180, 4, 0)
+      createSegment(t("seg.warmup"), 300, 5, 0),
+      createSegment(t("seg.main"), 1200, 7, 0),
+      createSegment(t("seg.cooldown"), 180, 4, 0)
     ]
   };
 }
@@ -73,8 +74,9 @@ export function generateIntervals({ count, workDur, workSpeed, restDur, restSpee
   const n = Math.max(1, Math.min(50, Math.floor(count) || 1));
   const out = [];
   for (let i = 1; i <= n; i++) {
-    out.push(createSegment(`Szybko ${i}`, workDur, workSpeed, incline || 0));
-    if (restDur > 0 && restSpeed > 0) out.push(createSegment(`Wolno ${i}`, restDur, restSpeed, incline || 0));
+    out.push(createSegment(t("seg.fast", { n: i }), workDur, workSpeed, incline || 0));
+    if (restDur > 0 && restSpeed > 0)
+      out.push(createSegment(t("seg.slow", { n: i }), restDur, restSpeed, incline || 0));
   }
   return out;
 }
@@ -82,32 +84,34 @@ export function generateIntervals({ count, workDur, workSpeed, restDur, restSpee
 /** Programy na pierwsze uruchomienie. @returns {Program[]} */
 export function defaultPrograms() {
   const s = createSegment;
-  const intervals = [s("Rozgrzewka", 300, 5, 0)];
-  for (let i = 1; i <= 6; i++) intervals.push(s(`Szybko ${i}`, 60, 9, 0), s(`Wolno ${i}`, 120, 5.5, 0));
-  intervals.push(s("Schłodzenie", 120, 4, 0));
+  const intervals = [s(t("seg.warmup"), 300, 5, 0)];
+  for (let i = 1; i <= 6; i++)
+    intervals.push(s(t("seg.fast", { n: i }), 60, 9, 0), s(t("seg.slow", { n: i }), 120, 5.5, 0));
+  intervals.push(s(t("seg.cooldown"), 120, 4, 0));
+  const incl = n => t("seg.inclN", { n });
   return [
-    { id: uid(), name: "Interwały 25 min", segments: intervals },
+    { id: uid(), name: t("prog.demoIntervals"), segments: intervals },
     {
       id: uid(),
-      name: "Marsz pod górę 26 min",
+      name: t("prog.demoHill"),
       segments: [
-        s("Rozgrzewka", 180, 4, 0),
-        s("Pod górę", 600, 5, 4),
-        s("Stromo", 300, 5, 8),
-        s("Pod górę", 300, 5, 4),
-        s("Schłodzenie", 180, 4, 0)
+        s(t("seg.warmup"), 180, 4, 0),
+        s(t("seg.uphill"), 600, 5, 4),
+        s(t("seg.steep"), 300, 5, 8),
+        s(t("seg.uphill"), 300, 5, 4),
+        s(t("seg.cooldown"), 180, 4, 0)
       ]
     },
     {
       id: uid(),
-      name: "Test nachylenia (6 min)",
+      name: t("prog.demoInclineTest"),
       segments: [
-        s("Płasko", 60, 3, 0),
-        s("Nachyl. 2", 60, 3, 2),
-        s("Nachyl. 5", 60, 3, 5),
-        s("Nachyl. 10", 60, 3, 10),
-        s("Nachyl. 15", 60, 3, 15),
-        s("Płasko", 60, 3, 0)
+        s(t("seg.flat"), 60, 3, 0),
+        s(incl(2), 60, 3, 2),
+        s(incl(5), 60, 3, 5),
+        s(incl(10), 60, 3, 10),
+        s(incl(15), 60, 3, 15),
+        s(t("seg.flat"), 60, 3, 0)
       ]
     }
   ];
@@ -126,12 +130,12 @@ export const programsToJson = programs => JSON.stringify({ app: "bieznia-ftms", 
 export function parseProgramsJson(text) {
   const obj = JSON.parse(text);
   const list = Array.isArray(obj) ? obj : obj?.programs;
-  if (!Array.isArray(list)) throw new Error("brak listy programów");
+  if (!Array.isArray(list)) throw new Error(t("err.noPrograms"));
   return list
     .filter(p => p && Array.isArray(p.segments))
     .map(p => ({
       id: uid(),
-      name: String(p.name || "Zaimportowany"),
+      name: String(p.name || t("prog.imported")),
       segments: p.segments
         .map(x =>
           createSegment(String(x.name || ""), Math.max(1, +x.dur || 60), Math.max(0, +x.speed || 0), +x.incline || 0)

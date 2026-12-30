@@ -1,10 +1,12 @@
 # Bieżnia Weep EA200C
 
+**Polski** · [English](README.en.md) · [Deutsch](README.de.md) · [Español](README.es.md)
+
 Aplikacja w przeglądarce do tworzenia własnych programów treningowych i sterowania bieżnią **WEEP Easy EA200C** przez Bluetooth. Pozwala zapisać dowolną liczbę programów (odcinki z czasem, prędkością i nachyleniem) i uruchamiać je bez aplikacji FitShow. Nie wymaga konta, serwera ani abonamentu.
 
 **Aplikacja:** https://andrzejrutkowski.github.io/weep_ea200c/
 
-Skrócona instrukcja jest też w samej aplikacji, w zakładce **Pomoc**.
+Skrócona instrukcja jest też w samej aplikacji, w zakładce **Pomoc**. Aplikacja jest dostępna po polsku, angielsku, niemiecku i hiszpańsku.
 
 Bieżnia ma moduł Bluetooth FitShow FS-BT-D2, który obsługuje standard **FTMS** (Fitness Machine Service). Aplikacja powinna więc działać także z innymi bieżniami zgodnymi z FTMS.
 
@@ -191,14 +193,15 @@ Wpis usuniesz przyciskiem **✕** (kliknij dwa razy). Historia jest w pamięci p
 | Kąt przy najwyższym poziomie nachylenia | 6° | Służy tylko do przeliczania poziomów na %. Możesz to zmierzyć: ustaw poziom 15 i połóż telefon na pasie (iPhone: aplikacja **Miarka → Poziomica**). |
 | Duży krok ręcznej prędkości | 0,5 km/h | O ile zmieniają prędkość zewnętrzne przyciski (mały krok to zawsze 0,1 km/h). |
 | Sygnał dźwiękowy 3-2-1 | włączony | Krótkie sygnały przed zmianą odcinka. |
-| Komunikat głosowy | wyłączony | Odczytuje nazwę i parametry nowego odcinka po polsku. |
+| Komunikat głosowy | wyłączony | Odczytuje nazwę i parametry nowego odcinka w języku aplikacji. |
+| Język / Language | automatycznie | Język przeglądarki (polski, angielski, niemiecki albo hiszpański; inny → angielski) albo wybrany z listy. Zmiana przeładowuje aplikację, więc w trakcie treningu jest zablokowana. |
 
 W **Ustawieniach** jest też **Log Bluetooth**. Każda komenda wysłana do bieżni ma tam odpowiedź (OK, nieobsługiwane, zły parametr itp.). Przydaje się przy szukaniu problemów. Log zostaje po przeładowaniu i ponownym otwarciu aplikacji (ostatnie 500 linii, każde uruchomienie oznaczone datą). **Wyczyść log** go kasuje.
 
 ## Rozwiązywanie problemów
 
 **Lista urządzeń jest pusta albo nie widać bieżni.**
-Sprawdź, czy bieżnia jest włączona i czy aplikacja FitShow (albo ta aplikacja na innym urządzeniu) nie jest z nią połączona. Jeśli bieżnia była już wcześniej połączona, a po dłuższej przerwie (np. uśpieniu laptopa) zniknęła z listy, odśwież aplikację (Cmd+R albo przycisk **Odśwież aplikację**, który wtedy się pojawi). Programy, historia i log zostaną. Na Macu sprawdź, czy przeglądarka ma dostęp do Bluetooth: **Ustawienia systemowe → Prywatność i ochrona → Bluetooth**. Jeśli to nie pomaga, zawiesił się Bluetooth w macOS: wyłącz go i włącz w Centrum sterowania albo uruchom w Terminalu `sudo pkill bluetoothd` (usługa sama uruchomi się ponownie).
+Sprawdź, czy bieżnia jest włączona i czy aplikacja FitShow (albo ta aplikacja na innym urządzeniu) nie jest z nią połączona. Jeśli bieżnia była już wcześniej połączona, a po dłuższej przerwie (np. uśpieniu laptopa) zniknęła z listy, odśwież aplikację (Cmd+R / Ctrl+R albo przycisk **Odśwież aplikację**, który wtedy się pojawi). Programy, historia i log zostaną. Na Macu sprawdź, czy przeglądarka ma dostęp do Bluetooth: **Ustawienia systemowe → Prywatność i ochrona → Bluetooth**. Jeśli to nie pomaga, zawiesił się Bluetooth w macOS: wyłącz go i włącz w Centrum sterowania albo uruchom w Terminalu `sudo pkill bluetoothd` (usługa sama uruchomi się ponownie).
 
 **Przycisk „Połącz z bieżnią” jest nieaktywny.**
 Przeglądarka nie obsługuje Web Bluetooth. Użyj Chrome lub Edge, a na iPhonie Bluefy.
@@ -232,6 +235,7 @@ Otwórz **Ustawienia → Log Bluetooth**, kliknij **Kopiuj log** i dołącz go d
   - `0x2ACC` Fitness Machine Feature: dostępne funkcje.
 - Bieżnia przesyła nachylenie w polu FTMS przeznaczonym na procenty, ale w praktyce są to **poziomy 0–15**. Przybliżony % aplikacja liczy z kąta podanego w Ustawieniach.
 - `manifest.webmanifest` i `sw.js` pozwalają zainstalować stronę jako aplikację i używać jej offline.
+- Tłumaczenia: `js/i18n/` (słowniki `pl.js`, `en.js`, `de.js`, `es.js` i Pomoc `help-*.js`). Polskie teksty interfejsu są w `index.html`, a elementy mają atrybuty `data-i18n`. Test jednostkowy pilnuje, żeby każdy język miał wszystkie klucze.
 - Moduły ES nie działają z pliku otwartego dwuklikiem (`file://`), dlatego aplikację uruchamia się z serwera – lokalnie przez `npm start`.
 
 ## Dla programistów
@@ -265,5 +269,6 @@ Testy e2e szukają Chrome przez Playwright (`channel: "chrome"`). Inną przeglą
 ### Zasady
 
 - Przed commitem: `npm run format && npm run version && npm run check`.
+- Nowy tekst w interfejsie: polski w `index.html` (z atrybutem `data-i18n="html.…"`) albo w `js/i18n/pl.js`, a tłumaczenie w `en.js`, `de.js` i `es.js`. Nowy język: słownik `js/i18n/xx.js`, Pomoc `help-xx.js`, wpis w `LANGUAGES` w `js/i18n/i18n.js` i `README.xx.md`.
 - GitHub Actions uruchamia `npm run check` przy każdym pushu i pull requeście.
 - Każda zmiana w gałęzi `main` trafia na GitHub Pages w ciągu ok. minuty, a zainstalowane aplikacje pokażą pasek aktualizacji.

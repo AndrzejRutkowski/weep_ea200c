@@ -1,29 +1,36 @@
 // Zakładka „Historia”: podsumowania, wykres dystansu (dni / tygodnie / miesiące), lista treningów, kopia JSON.
 
 import { $, downloadText, readFileText, setHtml, setText, today } from "./dom.js";
-import { escapeHtml, fmtDuration, fmtNum, fmtTime, plural } from "../util/format.js";
+import { escapeHtml, fmtDuration, fmtNum, fmtTime } from "../util/format.js";
 import { PERIOD_COUNT, monthStart, periodTotals, summarize, weekStart } from "../domain/history.js";
+import { locale, t, tp } from "../i18n/i18n.js";
 
-const BADGE = { ukończony: "ok", zatrzymany: "stop", przerwany: "int" };
+/** Status zapisany w historii (po polsku – zgodność ze starszymi danymi) → klasa plakietki i klucz tłumaczenia. */
+const STATUS = {
+  ukończony: ["ok", "status.done"],
+  zatrzymany: ["stop", "status.stopped"],
+  przerwany: ["int", "status.interrupted"]
+};
+const date = (d, o) => d.toLocaleDateString(locale(), o);
 
 /** Opisy okresów: tytuł wykresu, krótka etykieta pod słupkiem i pełna nazwa w podpowiedzi. */
 const PERIODS = {
   day: {
-    title: n => `Dystans – ostatnie ${n} dni`,
+    title: n => tp("hist.titleDays", n),
     label: d => String(d.getDate()),
-    full: d => d.toLocaleDateString("pl-PL", { weekday: "short", day: "numeric", month: "numeric" })
+    full: d => date(d, { weekday: "short", day: "numeric", month: "numeric" })
   },
   week: {
-    title: n => `Dystans – ostatnie ${n} tygodni`,
-    label: d => d.toLocaleDateString("pl-PL", { day: "numeric", month: "numeric" }),
-    full: d => `Tydzień od ${d.toLocaleDateString("pl-PL", { day: "numeric", month: "numeric" })}`
+    title: n => tp("hist.titleWeeks", n),
+    label: d => date(d, { day: "numeric", month: "numeric" }),
+    full: d => t("hist.weekOf", { date: date(d, { day: "numeric", month: "numeric" }) })
   },
   month: {
-    title: n => `Dystans – ostatnie ${n} miesięcy`,
+    title: n => tp("hist.titleMonths", n),
     // rok w drugiej linii przy styczniu i na pierwszym słupku, żeby było widać przełom roku
     label: (d, i) =>
-      `${d.toLocaleDateString("pl-PL", { month: "short" })}<br>${i === 0 || d.getMonth() === 0 ? `'${String(d.getFullYear()).slice(2)}` : "&nbsp;"}`,
-    full: d => d.toLocaleDateString("pl-PL", { month: "long", year: "numeric" })
+      `${date(d, { month: "short" })}<br>${i === 0 || d.getMonth() === 0 ? `'${String(d.getFullYear()).slice(2)}` : "&nbsp;"}`,
+    full: d => date(d, { month: "long", year: "numeric" })
   }
 };
 
@@ -35,35 +42,36 @@ export function initHistoryView(store, app) {
   function tile(label, list) {
     const x = summarize(list);
     return `<div class="stat"><div class="l">${label}</div><div class="v">${fmtNum(x.dist, 1)}<span class="u">km</span></div>
-      <div class="l">${x.count} ${plural(x.count, ["trening", "treningi", "treningów"])} · ${fmtDuration(x.time)}${x.kcal ? ` · ${x.kcal} kcal` : ""}</div></div>`;
+      <div class="l">${tp("unit.workouts", x.count)} · ${fmtDuration(x.time)}${x.kcal ? ` · ${x.kcal} kcal` : ""}</div></div>`;
   }
 
   function entryHtml(h) {
     const d = new Date(h.start);
     const when =
-      d.toLocaleDateString("pl-PL", {
+      date(d, {
         weekday: "short",
         day: "numeric",
         month: "short",
         year: d.getFullYear() !== new Date().getFullYear() ? "numeric" : undefined
       }) +
       ", " +
-      d.toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" });
+      d.toLocaleTimeString(locale(), { hour: "2-digit", minute: "2-digit" });
     const avg = h.duration ? h.dist / (h.duration / 3600) : 0;
     const details = [
       fmtTime(h.duration),
       `${fmtNum(h.dist, 2)} km`,
-      `śr. ${fmtNum(avg)} km/h`,
-      h.maxSpeed ? `maks. ${fmtNum(h.maxSpeed)} km/h` : "",
+      t("hist.avg", { speed: fmtNum(avg) }),
+      h.maxSpeed ? t("hist.max", { speed: fmtNum(h.maxSpeed) }) : "",
       h.kcal != null ? `${h.kcal} kcal` : "",
       h.elev ? `↗ ${h.elev} m` : "",
-      h.status !== "ukończony" ? `odcinki ${h.segDone}/${h.segTotal}` : ""
+      h.status !== "ukończony" ? t("hist.segments", { done: h.segDone, total: h.segTotal }) : ""
     ]
       .filter(Boolean)
       .join(" · ");
+    const [badge, statusKey] = STATUS[h.status] || STATUS.zatrzymany;
     return `<div class="hitem" data-id="${h.id}">
-      <div><span class="t">${escapeHtml(h.program)}</span><span class="badge ${BADGE[h.status] || "stop"}">${h.status}</span><div class="d">${when}</div></div>
-      <div><button class="sm ghost" data-del="${h.id}" title="Usuń z historii">✕</button></div>
+      <div><span class="t">${escapeHtml(h.program)}</span><span class="badge ${badge}">${t(statusKey)}</span><div class="d">${when}</div></div>
+      <div><button class="sm ghost" data-del="${h.id}" title="${t("hist.deleteTitle")}">✕</button></div>
       <div class="m">${details}</div>
     </div>`;
   }
@@ -74,25 +82,20 @@ export function initHistoryView(store, app) {
     setHtml(
       $("hStats"),
       tile(
-        "Ten tydzień",
+        t("hist.thisWeek"),
         list.filter(h => h.start >= weekStart(now))
       ) +
         tile(
-          "Ten miesiąc",
+          t("hist.thisMonth"),
           list.filter(h => h.start >= monthStart(now))
         ) +
-        tile("Łącznie", list)
+        tile(t("hist.total"), list)
     );
 
     renderChart(list, now);
 
     setText($("hCount"), list.length ? `(${list.length})` : "");
-    setHtml(
-      $("hList"),
-      list.length
-        ? list.map(entryHtml).join("")
-        : `<p class="hint">Brak treningów. Pojawią się tu po pierwszym programie.</p>`
-    );
+    setHtml($("hList"), list.length ? list.map(entryHtml).join("") : `<p class="hint">${t("hist.empty")}</p>`);
   }
 
   function renderChart(list, now) {
@@ -112,7 +115,7 @@ export function initHistoryView(store, app) {
         .map((p, i) => {
           const d = new Date(p.start);
           const tip =
-            `${fmt.full(d)}: ${fmtNum(p.dist, 2)} km, ${p.count} ${plural(p.count, ["trening", "treningi", "treningów"])}` +
+            `${fmt.full(d)}: ${fmtNum(p.dist, 2)} km, ${tp("unit.workouts", p.count)}` +
             (p.count ? `, ${fmtDuration(p.time)}` : "");
           return (
             `<div class="col${i === periods.length - 1 ? " cur" : ""}" title="${escapeHtml(tip)}"><div class="val">${p.dist ? fmtNum(p.dist, 1) : ""}</div>` +
@@ -136,7 +139,7 @@ export function initHistoryView(store, app) {
     const id = b.dataset.del;
     if (armed !== id) {
       armed = id;
-      b.textContent = "Usuń?";
+      b.textContent = t("hist.confirmDelete");
       setTimeout(() => {
         if (armed === id) {
           armed = null;
@@ -149,20 +152,20 @@ export function initHistoryView(store, app) {
     app.deleteHistoryEntry(id);
   });
 
-  const msg = t => setText($("hMsg"), t);
+  const msg = text => setText($("hMsg"), text);
   $("btnHistExport").onclick = () =>
     msg(
-      downloadText(app.exportHistory(), `historia-bieznia-${today()}.json`)
-        ? "Pobrano kopię historii."
-        : "Pobieranie nie powiodło się."
+      downloadText(app.exportHistory(), `${t("file.history")}-${today()}.json`)
+        ? t("hist.downloaded")
+        : t("hist.downloadFailed")
     );
   $("histImport").onchange = async e => {
     const f = e.target.files[0];
     if (f) {
       try {
-        msg(`Dodano treningów: ${app.importHistory(await readFileText(f))}.`);
+        msg(t("io.addedWorkouts", { n: app.importHistory(await readFileText(f)) }));
       } catch (err) {
-        msg(`Błąd importu: ${err.message}`);
+        msg(t("io.importError", { msg: err.message }));
       }
     }
     e.target.value = "";

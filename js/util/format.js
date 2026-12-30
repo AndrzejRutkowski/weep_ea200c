@@ -1,15 +1,25 @@
 // @ts-check
-// Formatowanie liczb i czasu (polskie zapisy) oraz drobne narzędzia bez zależności od DOM.
+// Formatowanie liczb i czasu oraz drobne narzędzia bez zależności od DOM.
 
 /** Ogranicza wartość do przedziału [min, max]. */
 export const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
+let decimalComma = true;
+/** Przecinek (pl, de, es) albo kropka (en) jako separator dziesiętny – ustawia moduł i18n. */
+export const setDecimalComma = on => {
+  decimalComma = !!on;
+};
+
 /**
- * Liczba z przecinkiem dziesiętnym, np. 8.5 → "8,5". Brak wartości → "–".
+ * Liczba z separatorem dziesiętnym języka, np. 8.5 → "8,5" (albo "8.5" po angielsku). Brak wartości → "–".
  * @param {number|null|undefined} v
  * @param {number} [digits=1]
  */
-export const fmtNum = (v, digits = 1) => (v == null || isNaN(v) ? "–" : v.toFixed(digits).replace(".", ","));
+export const fmtNum = (v, digits = 1) => {
+  if (v == null || isNaN(v)) return "–";
+  const s = v.toFixed(digits);
+  return decimalComma ? s.replace(".", ",") : s;
+};
 
 /** Jak fmtNum, ale bez części ułamkowej dla liczb całkowitych (np. poziomy nachylenia). */
 export const fmtLevel = v => (v == null || isNaN(v) ? "–" : fmtNum(v, v % 1 ? 1 : 0));
@@ -66,15 +76,3 @@ export const uid = () => Math.random().toString(36).slice(2, 10);
  */
 export const escapeHtml = s =>
   String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] || c);
-
-/**
- * Polska odmiana: 1 trening, 2 treningi, 5 treningów.
- * @param {number} n
- * @param {[string, string, string]} forms
- */
-export function plural(n, [one, few, many]) {
-  if (n === 1) return one;
-  const d = n % 10;
-  const dd = n % 100;
-  return d >= 2 && d <= 4 && (dd < 12 || dd > 14) ? few : many;
-}

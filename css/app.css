@@ -500,9 +500,21 @@ textarea {
 }
 label.inline {
   display: flex;
+  flex-wrap: wrap; /* na wąskim ekranie pole schodzi pod etykietę zamiast wychodzić poza panel */
   align-items: center;
   gap: 8px;
   color: var(--muted);
+}
+label.inline > select {
+  max-width: 100%;
+  min-width: 0;
+}
+label.inline > input[type="checkbox"] + span {
+  flex: 1;
+  min-width: 0;
+}
+#tab-settings .grid {
+  grid-template-columns: minmax(0, 1fr);
 }
 svg.profile {
   width: 100%;
@@ -760,7 +772,7 @@ details summary {
   color: var(--muted);
   margin-top: 6px;
 }
-.legend span::before {
+.legend > span::before {
   content: "";
   display: inline-block;
   width: 10px;

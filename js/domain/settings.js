@@ -13,6 +13,7 @@ import { clamp, parseNum } from "../util/format.js";
  * @property {boolean} beep       sygnał 3-2-1 przed zmianą odcinka
  * @property {boolean} voice      komunikat głosowy przy zmianie odcinka
  * @property {"day"|"week"|"month"} historyGroup  grupowanie wykresu w zakładce Historia
+ * @property {string} lang        język interfejsu: "auto" (język przeglądarki) albo kod, np. "en"
  */
 
 /** @type {Readonly<Settings>} */
@@ -24,7 +25,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
   spdStep: 0.5,
   beep: true,
   voice: false,
-  historyGroup: "week"
+  historyGroup: "week",
+  lang: "auto"
 });
 
 /**
@@ -43,6 +45,7 @@ export function normalizeSettings(raw) {
     spdStep: clamp(n(s.spdStep, DEFAULT_SETTINGS.spdStep) || DEFAULT_SETTINGS.spdStep, 0.1, 2),
     beep: !!s.beep,
     voice: !!s.voice,
-    historyGroup: ["day", "week", "month"].includes(s.historyGroup) ? s.historyGroup : "week"
+    historyGroup: ["day", "week", "month"].includes(s.historyGroup) ? s.historyGroup : "week",
+    lang: /^[a-z]{2}$/.test(s.lang) ? s.lang : "auto"
   };
 }

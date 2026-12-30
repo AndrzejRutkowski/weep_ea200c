@@ -5,6 +5,8 @@ import { Treadmill } from "./ftms/treadmill.js";
 import { createStore } from "./app/store.js";
 import { createController } from "./app/controller.js";
 import { Feedback } from "./app/feedback.js";
+import { detectLanguage, setLanguage } from "./i18n/i18n.js";
+import { applyTranslations } from "./ui/i18n-dom.js";
 import { initShell } from "./ui/shell.js";
 import { initTrainView } from "./ui/train-view.js";
 import { initProgramsView } from "./ui/programs-view.js";
@@ -15,6 +17,12 @@ import { initUpdates } from "./ui/update-bar.js";
 const repo = new Repository();
 repo.migrate();
 
+// język najpierw: od niego zależą teksty w HTML i nazwy programów przykładowych przy pierwszym uruchomieniu
+const settings = repo.loadSettings();
+const browserLangs = navigator.languages?.length ? navigator.languages : [navigator.language];
+setLanguage(detectLanguage(settings.lang, browserLangs), browserLangs);
+applyTranslations();
+
 const programs = repo.loadPrograms();
 const selectedId = repo.loadSelectedId(programs);
 const treadmill = new Treadmill();
@@ -24,7 +32,7 @@ const store = createStore({
   programs,
   selectedId,
   editId: selectedId,
-  settings: repo.loadSettings(),
+  settings,
   history: repo.loadHistory(),
   treadmill: /** @type {any} */ (null), // uzupełnia kontroler
   workout: null,

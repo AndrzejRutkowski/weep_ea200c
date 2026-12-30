@@ -2,8 +2,8 @@
 // Nowa wersja pobiera się w tle i czeka, aż użytkownik kliknie „Aktualizuj” na pasku w aplikacji.
 
 // --- generowane przez `npm run version` (tools/update-sw.mjs) – nie edytuj ręcznie ---
-const VERSION = "24";
-const BUILD = "a72c313bf2f6"; // eslint-disable-line no-unused-vars -- odcisk plików, czytany przez tools/update-sw.mjs
+const VERSION = "26";
+const BUILD = "873e4d3e1f81"; // eslint-disable-line no-unused-vars -- odcisk plików, czytany przez tools/update-sw.mjs
 const FILES = [
   "./",
   "css/app.css",
@@ -24,11 +24,20 @@ const FILES = [
   "js/domain/workout-engine.js",
   "js/ftms/protocol.js",
   "js/ftms/treadmill.js",
+  "js/i18n/de.js",
+  "js/i18n/en.js",
+  "js/i18n/es.js",
+  "js/i18n/help-de.js",
+  "js/i18n/help-en.js",
+  "js/i18n/help-es.js",
+  "js/i18n/i18n.js",
+  "js/i18n/pl.js",
   "js/main.js",
   "js/storage/repository.js",
   "js/ui/chart.js",
   "js/ui/dom.js",
   "js/ui/history-view.js",
+  "js/ui/i18n-dom.js",
   "js/ui/programs-view.js",
   "js/ui/settings-view.js",
   "js/ui/shell.js",

@@ -48,7 +48,8 @@ export class WorkoutEngine {
     /** @type {number|null} kalorie treningu – uzupełnia kontroler z licznika bieżni */
     this.kcal = null;
     this.wait = 0; // odliczanie przed ustawieniem prędkości (s)
-    /** @type {string|null} */ this.pausedBy = null;
+    /** @type {"remote"|"disconnect"|"reconnected"|null} przyczyna pauzy (klucz komunikatu pausedBy.*) */
+    this.pausedBy = null;
     /** Pauza z taśmą jadącą najwolniej (bez zatrzymania) – wznowienie bez startu i odliczania. */
     this.slowPause = false;
     /** @type {number|null} */ this.lastBeep = null;
@@ -177,13 +178,13 @@ export class WorkoutEngine {
   remotePause() {
     if (this.phase === "paused") {
       // zatrzymanie w trakcie wolnej pauzy – taśma stoi, więc wznowienie musi ją uruchomić
-      if (this.slowPause) this.pausedBy = "z bieżni lub pilota";
+      if (this.slowPause) this.pausedBy = "remote";
       this.slowPause = false;
       return [];
     }
     if (!["running", "starting", "resuming"].includes(this.phase)) return [];
     this.phase = "paused";
-    this.pausedBy = "z bieżni lub pilota";
+    this.pausedBy = "remote";
     return [];
   }
 
@@ -199,12 +200,12 @@ export class WorkoutEngine {
     if (!this.active) return [];
     this.slowPause = false; // stan taśmy po rozłączeniu nieznany – wznowienie wyśle start
     this.phase = "paused";
-    this.pausedBy = "rozłączenie";
+    this.pausedBy = "disconnect";
     return [];
   }
 
   reconnected() {
-    if (this.phase === "paused" && this.pausedBy === "rozłączenie") this.pausedBy = "rozłączenie – kliknij Wznów";
+    if (this.phase === "paused" && this.pausedBy === "disconnect") this.pausedBy = "reconnected";
     return [];
   }
 

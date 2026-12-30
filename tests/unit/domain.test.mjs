@@ -1,15 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import {
-  fmtNum,
-  fmtTime,
-  fmtDuration,
-  parseTime,
-  parseNum,
-  plural,
-  escapeHtml,
-  fmtLevel
-} from "../../js/util/format.js";
+import { fmtNum, fmtTime, fmtDuration, parseTime, parseNum, escapeHtml, fmtLevel } from "../../js/util/format.js";
 import {
   defaultPrograms,
   generateIntervals,
@@ -50,10 +41,6 @@ test("formatowanie", () => {
   assert.equal(parseTime("1:00:05"), 3605);
   assert.ok(isNaN(parseTime("abc")));
   assert.equal(parseNum("7,5"), 7.5);
-  assert.deepEqual(
-    [1, 2, 5, 12, 22, 25].map(n => plural(n, ["trening", "treningi", "treningów"])),
-    ["trening", "treningi", "treningów", "treningów", "treningi", "treningów"]
-  );
   assert.equal(escapeHtml(`<a href="x">`), "&lt;a href=&quot;x&quot;&gt;");
 });
 

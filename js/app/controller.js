@@ -9,6 +9,7 @@ import { createEntry, historyToJson, mergeHistoryJson, upsertEntry } from "../do
 import { normalizeSettings } from "../domain/settings.js";
 import { inclineGrade } from "../domain/units.js";
 import { fmtNum } from "../util/format.js";
+import { t } from "../i18n/i18n.js";
 
 /** @typedef {import("../domain/program.js").Program} Program */
 /** @typedef {import("../domain/settings.js").Settings} Settings */
@@ -41,9 +42,9 @@ import { fmtNum } from "../util/format.js";
  * @property {TreadmillView} treadmill
  * @property {WorkoutEngine|null} workout   bieżący albo ostatni trening
  * @property {number} workoutRev            zwiększany przy każdej zmianie treningu (silnik jest mutowalny)
- * @property {{title: string, time: number, dist: number, kcal: number|null, elev: number, saved: boolean}|null} summary
- * @property {string|null} runWarning
- * @property {string} notice                komunikat pod wykresem, gdy nie trwa trening
+ * @property {{done: boolean, program: string, time: number, dist: number, kcal: number|null, elev: number, saved: boolean}|null} summary
+ * @property {{key: string, params?: Record<string, unknown>}|null} runWarning  ostrzeżenie przed treningiem (klucz tłumaczenia)
+ * @property {string} notice                klucz tłumaczenia komunikatu pod wykresem, gdy nie trwa trening
  * @property {boolean} connHelp             podpowiedź „odśwież aplikację”, gdy okno wyboru nie pokazało bieżni
  * @property {string[]} log
  */
@@ -208,8 +209,8 @@ export function createController({ store, repo, treadmill, feedback }) {
       if (settings.beep) feedback.changeBeep();
       if (settings.voice) {
         feedback.say(
-          `${seg.name || "Odcinek " + (index + 1)}. ${fmtNum(seg.speed)} kilometrów na godzinę` +
-            (tm.canIncline ? `, poziom nachylenia ${seg.incline}` : "")
+          t("voice.segment", { name: seg.name || t("seg.defaultN", { n: index + 1 }), speed: fmtNum(seg.speed) }) +
+            (tm.canIncline ? t("voice.incline", { lvl: seg.incline }) : "")
         );
       }
     }
@@ -233,7 +234,8 @@ export function createController({ store, repo, treadmill, feedback }) {
     store.set({
       history: list,
       summary: {
-        title: `${status === "ukończony" ? "Program zakończony" : "Zatrzymano"} – ${w.program.name}`,
+        done: status === "ukończony",
+        program: w.program.name,
         time: w.t,
         dist: w.dist,
         kcal,
@@ -244,7 +246,7 @@ export function createController({ store, repo, treadmill, feedback }) {
     if (status === "ukończony") {
       const { settings } = state();
       if (settings.beep) feedback.endBeep();
-      if (settings.voice) feedback.say("Koniec programu. Dobra robota!");
+      if (settings.voice) feedback.say(t("voice.end"));
       if (settings.endAction === "stop") tm.stop();
       else {
         tm.setSpeed(tm.speedRange.min);
@@ -271,12 +273,9 @@ export function createController({ store, repo, treadmill, feedback }) {
       if (again) {
         // Zapamiętane urządzenie bywa po wyłączeniu bieżni nieużywalne – następnym razem pokaż okno wyboru.
         tm.forget();
-        store.set({ notice: "Nie udało się połączyć ponownie. Kliknij „Połącz z bieżnią” i wybierz bieżnię z listy." });
+        store.set({ notice: "notice.reconnectFailed" });
       } else {
-        store.set({
-          notice:
-            "Nie udało się połączyć z bieżnią. Sprawdź, czy jest włączona i czy nie łączy się z nią inna aplikacja."
-        });
+        store.set({ notice: "notice.connectFailed" });
       }
     }
   }
@@ -288,14 +287,14 @@ export function createController({ store, repo, treadmill, feedback }) {
     const program = programs.find(p => p.id === selectedId);
     if (!program?.segments.length || active()) return;
     if (!tm.connected) {
-      store.set({ notice: "Najpierw połącz się z bieżnią." });
+      store.set({ notice: "notice.connectFirst" });
       log("Najpierw połącz się z bieżnią.");
       return;
     }
     await tm.refreshSpeedRange();
     const max = tm.speedRange.max;
     const runWarning = program.segments.some(s => s.speed > max)
-      ? `Uwaga: bieżnia przyjmuje teraz maks. ${fmtNum(max)} km/h (tryb chodzenia?). Szybsze odcinki zostaną ograniczone. Podnieś poręcz (tryb biegania), żeby odblokować 12 km/h.`
+      ? { key: "warn.walkingMode", params: { max: fmtNum(max) } }
       : null;
     const w = new WorkoutEngine(program, { startDelay: settings.startDelay });
     kcalSum = 0;
@@ -322,7 +321,7 @@ export function createController({ store, repo, treadmill, feedback }) {
     if (!w) return;
     feedback.unlockAudio();
     if (!tm.connected) {
-      store.set({ notice: "Bieżnia jest rozłączona – połącz ponownie." });
+      store.set({ notice: "notice.disconnected" });
       return;
     }
     feedback.keepAwake(true);
@@ -408,7 +407,7 @@ export function createController({ store, repo, treadmill, feedback }) {
   function duplicateProgram(id) {
     const src = state().programs.find(p => p.id === id);
     if (!src) return;
-    const p = copyProgram(src, `${src.name} (kopia)`);
+    const p = copyProgram(src, t("prog.copyName", { name: src.name }));
     setPrograms(state().programs.concat(p), { editId: p.id });
   }
 

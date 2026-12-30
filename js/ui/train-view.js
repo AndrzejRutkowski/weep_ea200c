@@ -6,6 +6,7 @@ import { positionTooltip, renderProgramChart, segmentAtX, segmentTooltipHtml } f
 import { escapeHtml, fmtLevel, fmtNum, fmtTime } from "../util/format.js";
 import { programDistance, programDuration } from "../domain/program.js";
 import { describeIncline } from "../domain/units.js";
+import { t } from "../i18n/i18n.js";
 
 /**
  * @param {import("../app/store.js").Store<import("../app/controller.js").AppState>} store
@@ -56,7 +57,7 @@ export function initTrainView(store, app) {
       activeIndex: w ? w.segIdx : null,
       hoverIndex: tipIdx
     });
-    setText($("inclScale"), `poz. 0–${fmtLevel(inclineMax)}`);
+    setText($("inclScale"), t("train.inclScale", { max: fmtLevel(inclineMax) }));
     if (tipIdx != null) updateTip();
   }
 
@@ -115,12 +116,15 @@ export function initTrainView(store, app) {
     setText($("sKcal"), kcal == null ? "–" : String(kcal));
     setText($("sHr"), d.hr == null ? "–" : String(d.hr));
     setText($("sTime"), fmtTime(w ? w.t : 0));
-    setText($("sDist"), w ? fmtNum(w.dist, 2) : d.dist == null ? "0,00" : fmtNum(d.dist / 1000, 2));
+    setText($("sDist"), fmtNum(w ? w.dist : d.dist == null ? 0 : d.dist / 1000, 2));
     const sp = st.treadmill.target.speed ?? d.speed;
     const inc = st.treadmill.target.incline ?? d.incline;
     setText($("mSpeed"), fmtNum(sp));
     setText($("mIncl"), fmtLevel(inc));
     setText($("mInclX"), inc == null ? " " : describe(inc));
+    const small = fmtNum(SMALL_STEP);
+    setText($("spdUp"), `+${small}`);
+    setText($("spdDown"), `−${small}`);
     const big = fmtNum(st.settings.spdStep);
     setText($("spdUpBig"), `+${big}`);
     setText($("spdDownBig"), `−${big}`);
@@ -137,12 +141,20 @@ export function initTrainView(store, app) {
     const p = st.programs.find(x => x.id === st.selectedId);
     setText(
       $("progInfo"),
-      p ? `${p.segments.length} odc. · ${fmtTime(programDuration(p))} · ~${fmtNum(programDistance(p), 2)} km` : ""
+      p
+        ? t("train.progInfo", {
+            n: p.segments.length,
+            time: fmtTime(programDuration(p)),
+            dist: fmtNum(programDistance(p), 2)
+          })
+        : ""
     );
   }
 
   function segmentLabel(seg) {
-    const incl = s().treadmill.canIncline ? `, poz. ${fmtLevel(seg.incline)} (${describe(seg.incline)})` : "";
+    const incl = s().treadmill.canIncline
+      ? t("train.segInclSuffix", { lvl: fmtLevel(seg.incline), pct: describe(seg.incline) })
+      : "";
     return `${fmtNum(seg.speed)} km/h${incl}`;
   }
 
@@ -159,34 +171,38 @@ export function initTrainView(store, app) {
     for (const id of ["btnPrev", "btnNext", "btnPlus"]) $(id).disabled = !active;
     $("btnStart").disabled = st.treadmill.state !== "connected";
     showIf($("runWarn"), !!st.runWarning);
-    setText($("runWarn"), st.runWarning || "");
+    setText($("runWarn"), st.runWarning ? t(st.runWarning.key, st.runWarning.params) : "");
 
     if (active) {
       const seg = w.current;
       const nx = w.next;
-      setText($("segName"), `${w.segIdx + 1}/${w.segments.length} · ${seg.name || "Odcinek"}`);
+      setText($("segName"), `${w.segIdx + 1}/${w.segments.length} · ${seg.name || t("seg.default")}`);
       setText($("segRemain"), fmtTime(w.segmentRemaining));
-      setText($("segTarget"), `Cel: ${segmentLabel(seg)}`);
+      setText($("segTarget"), t("train.target", { what: segmentLabel(seg) }));
       $("segBar").style.width = `${((w.segT / seg.dur) * 100).toFixed(1)}%`;
       setText(
         $("segNext"),
-        nx ? `${nx.name || "Odcinek"} – ${segmentLabel(nx)} przez ${fmtTime(nx.dur)}` : "koniec programu"
+        nx
+          ? t("train.nextSeg", { name: nx.name || t("seg.default"), what: segmentLabel(nx), time: fmtTime(nx.dur) })
+          : t("train.programEnd")
       );
       setText($("progRemain"), fmtTime(w.remainingPlanned));
       const wait = Math.max(0, Math.ceil(w.wait));
       setText(
         $("phaseMsg"),
         {
-          starting: `Start taśmy… prędkość odcinka za ${wait} s`,
-          resuming: `Wznawianie… ${wait} s`,
+          starting: t("phase.starting", { s: wait }),
+          resuming: t("phase.resuming", { s: wait }),
           paused: w.slowPause
-            ? `Pauza – taśma jedzie najwolniej (${fmtNum(st.treadmill.speedRange.min)} km/h), nachylenie bez zmian`
-            : `Pauza${w.pausedBy ? ` (${w.pausedBy})` : ""}`,
+            ? t("phase.slowPause", { speed: fmtNum(st.treadmill.speedRange.min) })
+            : w.pausedBy
+              ? t("phase.pausedBy", { why: t(`pausedBy.${w.pausedBy}`) })
+              : t("phase.paused"),
           running: ""
         }[w.phase] ?? ""
       );
     } else {
-      setText($("phaseMsg"), st.notice || "");
+      setText($("phaseMsg"), st.notice ? t(st.notice) : "");
     }
 
     const sum = st.summary;
@@ -194,11 +210,11 @@ export function initTrainView(store, app) {
     if (sum) {
       setHtml(
         $("summary"),
-        `<b>${escapeHtml(sum.title)}</b><br>
-        Czas: <b>${fmtTime(sum.time)}</b> · Dystans: <b>${fmtNum(sum.dist, 2)} km</b>` +
-          (sum.kcal != null ? ` · Kalorie: <b>${sum.kcal} kcal</b>` : "") +
-          (sum.elev >= 1 ? ` · Przewyższenie: <b>${Math.round(sum.elev)} m</b>` : "") +
-          `<br><span class="hint">${sum.saved ? "Zapisano w historii." : "Za krótki trening (poniżej minuty) – nie zapisano w historii."}</span>`
+        `<b>${escapeHtml(t(sum.done ? "summary.done" : "summary.stopped", { name: sum.program }))}</b><br>
+        ${t("summary.time")} <b>${fmtTime(sum.time)}</b> · ${t("summary.dist")} <b>${fmtNum(sum.dist, 2)} km</b>` +
+          (sum.kcal != null ? ` · ${t("summary.kcal")} <b>${sum.kcal} kcal</b>` : "") +
+          (sum.elev >= 1 ? ` · ${t("summary.elev")} <b>${Math.round(sum.elev)} m</b>` : "") +
+          `<br><span class="hint">${t(sum.saved ? "summary.saved" : "summary.tooShort")}</span>`
       );
     }
   }

@@ -89,10 +89,11 @@ export async function setup() {
       : { channel: process.env.PW_CHANNEL || "chrome" }
   );
   /**
-   * @param {{programs?: object[], settings?: object, seen?: boolean, mock?: object|false, viewport?: object, storage?: object}} [o]
+   * @param {{programs?: object[], settings?: object, seen?: boolean, mock?: object|false, viewport?: object, storage?: object, locale?: string, hasTouch?: boolean}} [o]
    */
   async function openApp(o = {}) {
     const ctx = await browser.newContext({
+      locale: o.locale || "pl-PL", // język przeglądarki – aplikacja domyślnie go używa
       viewport: o.viewport || { width: 1000, height: 900 },
       hasTouch: !!o.hasTouch
     });

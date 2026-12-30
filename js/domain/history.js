@@ -1,5 +1,8 @@
 // @ts-check
 // Historia treningów: wpisy, podsumowania, statystyki tygodniowe, import i eksport.
+// Status wpisu jest zapisywany po polsku ("ukończony"…) dla zgodności ze starszymi danymi – tłumaczy go widok.
+
+import { t } from "../i18n/i18n.js";
 
 /**
  * @typedef {object} HistoryEntry
@@ -155,7 +158,7 @@ export const historyToJson = list =>
 export function mergeHistoryJson(text, existing) {
   const obj = JSON.parse(text);
   const raw = Array.isArray(obj) ? obj : obj?.history || obj?.workouts;
-  if (!Array.isArray(raw)) throw new Error("to nie jest plik historii");
+  if (!Array.isArray(raw)) throw new Error(t("err.notHistory"));
   const ids = new Set(existing.map(h => h.id));
   const added = [];
   for (const h of raw) {
@@ -165,7 +168,7 @@ export function mergeHistoryJson(text, existing) {
       id: String(h.id),
       start: +h.start,
       end: +h.end || +h.start,
-      program: String(h.program || "Trening"),
+      program: String(h.program || t("hist.defaultName")),
       duration: +h.duration,
       dist: +h.dist || 0,
       kcal: h.kcal == null ? null : +h.kcal,

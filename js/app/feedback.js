@@ -2,6 +2,8 @@
 // Sygnały dźwiękowe, komunikaty głosowe i blokada wygaszania ekranu w trakcie treningu.
 // Wszystko „best effort”: gdy przeglądarka czegoś nie obsługuje, po prostu nic się nie dzieje.
 
+import { locale } from "../i18n/i18n.js";
+
 export class Feedback {
   constructor() {
     /** @type {AudioContext|null} */ this.audio = null;
@@ -58,7 +60,7 @@ export class Feedback {
     if (!window.speechSynthesis) return;
     try {
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = "pl-PL";
+      u.lang = locale();
       speechSynthesis.cancel();
       speechSynthesis.speak(u);
     } catch {

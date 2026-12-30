@@ -1,6 +1,7 @@
 // Elementy wspólne dla całej strony: nagłówek z połączeniem, zakładki, pasek pierwszego uruchomienia.
 
 import { $, setText, showIf } from "./dom.js";
+import { t as tr } from "../i18n/i18n.js";
 
 const TABS = ["train", "programs", "history", "settings", "help"];
 
@@ -15,24 +16,27 @@ export function initShell(store, app, { helpSeen }) {
   $("btnDisconnect").onclick = () => app.disconnect();
 
   function renderConnection() {
-    const t = store.get().treadmill;
-    const connected = t.state === "connected";
-    $("connDot").className = "dot" + (connected ? " ok" : t.state === "connecting" ? " mid" : "");
+    const tm = store.get().treadmill;
+    const connected = tm.state === "connected";
+    $("connDot").className = "dot" + (connected ? " ok" : tm.state === "connecting" ? " mid" : "");
     setText(
       $("connText"),
       connected
-        ? t.name || "Połączona"
-        : t.state === "connecting"
-          ? "Łączenie…"
-          : t.known
-            ? "Rozłączona"
-            : "Niepołączona"
+        ? tm.name || tr("conn.connected")
+        : tm.state === "connecting"
+          ? tr("conn.connecting")
+          : tm.known
+            ? tr("conn.disconnected")
+            : tr("conn.notConnected")
     );
     showIf($("btnConnect"), !connected);
-    setText($("btnConnect"), t.state === "connecting" ? "Łączenie…" : t.known ? "Połącz ponownie" : "Połącz z bieżnią");
+    setText(
+      $("btnConnect"),
+      tm.state === "connecting" ? tr("conn.connecting") : tm.known ? tr("conn.reconnect") : tr("conn.connect")
+    );
     showIf($("btnDisconnect"), connected);
-    showIf($("noBt"), !t.available);
-    $("btnConnect").disabled = !t.available || t.state === "connecting";
+    showIf($("noBt"), !tm.available);
+    $("btnConnect").disabled = !tm.available || tm.state === "connecting";
   }
   store.subscribe((st, prev) => {
     if (st.treadmill !== prev.treadmill) renderConnection();

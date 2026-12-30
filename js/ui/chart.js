@@ -4,6 +4,7 @@
 
 import { clamp, escapeHtml, fmtLevel, fmtNum, fmtTime } from "../util/format.js";
 import { programDuration, segmentIndexAt, segmentStart } from "../domain/program.js";
+import { t } from "../i18n/i18n.js";
 
 /** Lewy margines na oś prędkości (px). */
 const LEFT = 34;
@@ -36,7 +37,7 @@ export function renderProgramChart(svg, program, o) {
   const total = Math.max(1, programDuration(program));
   const maxS = Math.max(o.speedMax, ...program.segments.map(s => s.speed), 1);
   const maxI = Math.max(o.inclineMax, ...program.segments.map(s => s.incline || 0), 1);
-  const X = t => LEFT + (t / total) * (W - LEFT);
+  const X = sec => LEFT + (sec / total) * (W - LEFT);
   const YS = v => bottom - (v / maxS) * plotH;
   const YI = v => bottom - (v / maxI) * plotH;
   const parts = [];
@@ -57,10 +58,10 @@ export function renderProgramChart(svg, program, o) {
 
   // słupki prędkości i linia nachylenia
   const pts = [];
-  let t = 0;
+  let at = 0;
   program.segments.forEach((s, i) => {
-    const x = X(t);
-    const w = X(t + s.dur) - x;
+    const x = X(at);
+    const w = X(at + s.dur) - x;
     const y = YS(s.speed);
     const strong = i === o.activeIndex || i === o.hoverIndex;
     if (i === o.hoverIndex)
@@ -72,7 +73,7 @@ export function renderProgramChart(svg, program, o) {
     );
     const iy = YI(s.incline || 0);
     pts.push(`${x},${iy}`, `${x + w},${iy}`);
-    t += s.dur;
+    at += s.dur;
   });
   parts.push(
     `<polyline points="${pts.join(" ")}" fill="none" stroke="#4cc3ff" stroke-width="2.5" stroke-linejoin="round"/>`
@@ -116,8 +117,8 @@ export function renderProgramChart(svg, program, o) {
 export function segmentAtX(svg, program, clientX) {
   if (!program.segments.length) return null;
   const r = svg.getBoundingClientRect();
-  const t = clamp((clientX - r.left - LEFT) / (r.width - LEFT), 0, 0.99999) * programDuration(program);
-  return segmentIndexAt(program, t);
+  const sec = clamp((clientX - r.left - LEFT) / (r.width - LEFT), 0, 0.99999) * programDuration(program);
+  return segmentIndexAt(program, sec);
 }
 
 /**
@@ -136,15 +137,15 @@ export function segmentTooltipHtml(program, i, ctx) {
   let status = "";
   if (ctx.workout) {
     const { segIdx, elapsed } = ctx.workout;
-    if (i < segIdx) status = `<div class="k">✓ zrobiony</div>`;
-    else if (i === segIdx) status = `<div class="now">▶ teraz – zostało ${fmtTime(to - elapsed)}</div>`;
-    else status = `<div class="k">start za ${fmtTime(from - elapsed)}</div>`;
+    if (i < segIdx) status = `<div class="k">${t("tip.done")}</div>`;
+    else if (i === segIdx) status = `<div class="now">${t("tip.now", { time: fmtTime(to - elapsed) })}</div>`;
+    else status = `<div class="k">${t("tip.startsIn", { time: fmtTime(from - elapsed) })}</div>`;
   }
-  return `<b>${i + 1}/${program.segments.length} · ${escapeHtml(s.name || "Odcinek " + (i + 1))}</b>
-    <div><span class="k">Czas:</span> ${fmtTime(s.dur)} <span class="k">(${fmtTime(from)}–${fmtTime(to)})</span></div>
-    <div><span class="k">Prędkość:</span> ${fmtNum(s.speed)} km/h${capped ? ` <span class="w">(bieżnia: ${fmtNum(clamp(s.speed, min, max))})</span>` : ""}</div>
-    <div><span class="k">Nachylenie:</span> poz. ${fmtLevel(s.incline || 0)} (${ctx.describeIncline(s.incline || 0)})</div>
-    <div><span class="k">Dystans:</span> ≈${fmtNum((s.speed * s.dur) / 3600, 2)} km</div>${status}`;
+  return `<b>${i + 1}/${program.segments.length} · ${escapeHtml(s.name || t("seg.defaultN", { n: i + 1 }))}</b>
+    <div><span class="k">${t("tip.time")}</span> ${fmtTime(s.dur)} <span class="k">(${fmtTime(from)}–${fmtTime(to)})</span></div>
+    <div><span class="k">${t("tip.speed")}</span> ${fmtNum(s.speed)} km/h${capped ? ` <span class="w">${t("tip.capped", { speed: fmtNum(clamp(s.speed, min, max)) })}</span>` : ""}</div>
+    <div><span class="k">${t("tip.incline")}</span> ${t("lvl")} ${fmtLevel(s.incline || 0)} (${ctx.describeIncline(s.incline || 0)})</div>
+    <div><span class="k">${t("tip.dist")}</span> ≈${fmtNum((s.speed * s.dur) / 3600, 2)} km</div>${status}`;
 }
 
 /**

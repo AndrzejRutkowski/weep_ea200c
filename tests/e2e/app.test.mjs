@@ -461,3 +461,27 @@ test("log Bluetooth zostaje po przeładowaniu strony", async () => {
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test("język: angielski z przeglądarki, zmiana na niemiecki w Ustawieniach przeładowuje aplikację", async () => {
+  const { page, ctx, errors } = await env.openApp({ locale: "en-US", seen: false });
+  assert.equal(await page.getAttribute("html", "lang"), "en-US");
+  assert.equal(await page.textContent(".tabs button[data-tab=train]"), "Workout");
+  assert.equal(await page.textContent("#btnConnect"), "Connect to treadmill");
+  assert.equal(await page.title(), "Weep EA200C Treadmill");
+  assert.match(await page.textContent("#firstRun"), /First time here/);
+  assert.equal(await page.textContent("#sDist"), "0.00", "kropka dziesiętna");
+  assert.equal(await page.textContent("#selProgram option"), "Intervals 25 min", "programy przykładowe po angielsku");
+  await page.click(".tabs button[data-tab=help]");
+  assert.match(await page.textContent("#tab-help"), /Connecting to the treadmill/);
+  await page.click(".tabs button[data-tab=settings]");
+  assert.equal(await page.inputValue("#setLang"), "auto");
+  await Promise.all([page.waitForEvent("load"), page.selectOption("#setLang", "de")]);
+  assert.equal(await page.textContent(".tabs button[data-tab=settings]"), "Einstellungen");
+  assert.equal(await page.inputValue("#setLang"), "de");
+  assert.equal(await page.textContent("#btnConnect"), "Mit Laufband verbinden");
+  assert.equal(await page.textContent("#sDist"), "0,00");
+  await connect(page);
+  assert.match(await page.textContent("#devInfo"), /Statusverbunden/);
+  assert.deepEqual(errors, []);
+  await ctx.close();
+});

@@ -3,6 +3,7 @@
 // się nie pokazuje, bo przeładowanie zerwałoby połączenie z bieżnią.
 
 import { $, setText, showIf } from "./dom.js";
+import { t } from "../i18n/i18n.js";
 
 const CHECK_EVERY_MS = 30 * 60 * 1000;
 
@@ -16,7 +17,7 @@ export function initUpdates(store, app) {
   let dismissed = false;
   let requested = false;
   let reloading = false;
-  const msg = t => setText($("updMsg"), t);
+  const msg = text => setText($("updMsg"), text);
 
   const showBar = () => showIf($("updBar"), !!waiting && !dismissed && !app.isTrainingActive());
 
@@ -28,10 +29,14 @@ export function initUpdates(store, app) {
         .sort((a, b) => a - b);
       setText(
         $("appVersion"),
-        !v.length ? "wersja deweloperska" : v.length > 1 ? `v${v[0]} (czeka v${v[v.length - 1]})` : `v${v[0]}`
+        !v.length
+          ? t("upd.dev")
+          : v.length > 1
+            ? t("upd.waitingVersion", { cur: v[0], next: v[v.length - 1] })
+            : `v${v[0]}`
       );
     } catch {
-      setText($("appVersion"), "wersja deweloperska");
+      setText($("appVersion"), t("upd.dev"));
     }
   }
 
@@ -39,7 +44,7 @@ export function initUpdates(store, app) {
     waiting = worker;
     showBar();
     showVersion();
-    msg("Nowa wersja czeka na instalację.");
+    msg(t("upd.waiting"));
   }
 
   const track = worker =>
@@ -49,19 +54,19 @@ export function initUpdates(store, app) {
 
   async function check(manual) {
     if (!registration) {
-      if (manual) msg("Aktualizacje działają tylko w wersji otwartej z internetu.");
+      if (manual) msg(t("upd.onlyOnline"));
       return;
     }
     try {
-      if (manual) msg("Sprawdzam…");
+      if (manual) msg(t("upd.checking"));
       await registration.update();
       if (registration.installing) {
         track(registration.installing);
-        if (manual) msg("Pobieram nową wersję…");
+        if (manual) msg(t("upd.downloading"));
       } else if (registration.waiting) setWaiting(registration.waiting);
-      else if (manual) msg("Masz najnowszą wersję.");
+      else if (manual) msg(t("upd.latest"));
     } catch {
-      if (manual) msg("Nie udało się sprawdzić (brak internetu?).");
+      if (manual) msg(t("upd.failed"));
     }
   }
 
@@ -83,7 +88,7 @@ export function initUpdates(store, app) {
       return;
     }
     $("btnUpdate").disabled = true;
-    setText($("btnUpdate"), "Aktualizuję…");
+    setText($("btnUpdate"), t("upd.updating"));
     requested = true;
     waiting.postMessage({ type: "SKIP_WAITING" });
     setTimeout(() => {

@@ -6,6 +6,7 @@ import { renderProgramChart } from "./chart.js";
 import { escapeHtml, fmtNum, fmtTime, parseNum, parseTime } from "../util/format.js";
 import { createSegment, generateIntervals, programDistance, programDuration } from "../domain/program.js";
 import { describeIncline } from "../domain/units.js";
+import { t } from "../i18n/i18n.js";
 
 /**
  * @param {import("../app/store.js").Store<import("../app/controller.js").AppState>} store
@@ -25,8 +26,8 @@ export function initProgramsView(store, app) {
       s()
         .programs.map(
           p =>
-            `<div class="pitem" data-pid="${p.id}"><span class="handle" tabindex="0" role="button" aria-label="Zmień kolejność: ${escapeHtml(p.name)}" title="Przeciągnij, żeby zmienić kolejność (lub strzałki ↑↓)">⠿</span>` +
-            `<button data-id="${p.id}" class="${p.id === s().editId ? "sel" : ""}">${escapeHtml(p.name)}<br><span class="hint">${fmtTime(programDuration(p))} · ${p.segments.length} odc.</span></button></div>`
+            `<div class="pitem" data-pid="${p.id}"><span class="handle" tabindex="0" role="button" aria-label="${escapeHtml(t("prog.reorderAria", { name: p.name }))}" title="${t("prog.reorderTitle")}">⠿</span>` +
+            `<button data-id="${p.id}" class="${p.id === s().editId ? "sel" : ""}">${escapeHtml(p.name)}<br><span class="hint">${t("prog.listInfo", { time: fmtTime(programDuration(p)), n: p.segments.length })}</span></button></div>`
         )
         .join("")
     );
@@ -113,11 +114,11 @@ export function initProgramsView(store, app) {
   $("btnDupProg").onclick = () => app.duplicateProgram(s().editId);
   confirmButton(
     $("btnDelProg"),
-    "Na pewno?",
+    t("prog.confirm"),
     () => {
       if (!app.deleteProgram(s().editId)) {
-        $("btnDelProg").textContent = "Musi zostać 1";
-        setTimeout(() => ($("btnDelProg").textContent = "Usuń"), 1500);
+        $("btnDelProg").textContent = t("prog.keepOne");
+        setTimeout(() => ($("btnDelProg").textContent = t("prog.delete")), 1500);
       }
     },
     () => (s().programs.length <= 1 ? "" : s().editId)
@@ -133,15 +134,15 @@ export function initProgramsView(store, app) {
         (seg, i) => `
       <div class="segrow" data-i="${i}">
         <div class="idx">${i + 1}</div>
-        <input class="nm" data-f="name" value="${escapeHtml(seg.name || "")}" placeholder="Odcinek ${i + 1}">
-        <input data-f="dur" value="${fmtTime(seg.dur)}" inputmode="numeric" title="czas m:ss">
+        <input class="nm" data-f="name" value="${escapeHtml(seg.name || "")}" placeholder="${t("seg.defaultN", { n: i + 1 })}">
+        <input data-f="dur" value="${fmtTime(seg.dur)}" inputmode="numeric" title="${t("seg.durTitle")}">
         <input data-f="speed" type="number" step="0.1" min="0" value="${seg.speed}" inputmode="decimal" title="km/h">
-        <input data-f="incline" type="number" step="1" value="${seg.incline ?? 0}" inputmode="decimal" title="nachylenie">
+        <input data-f="incline" type="number" step="1" value="${seg.incline ?? 0}" inputmode="decimal" title="${t("seg.inclTitle")}">
         <div class="acts">
-          <button class="sm ghost" data-a="up" title="w górę">↑</button>
-          <button class="sm ghost" data-a="down" title="w dół">↓</button>
-          <button class="sm ghost" data-a="dup" title="duplikuj">⧉</button>
-          <button class="sm ghost" data-a="del" title="usuń">✕</button>
+          <button class="sm ghost" data-a="up" title="${t("seg.up")}">↑</button>
+          <button class="sm ghost" data-a="down" title="${t("seg.down")}">↓</button>
+          <button class="sm ghost" data-a="dup" title="${t("seg.dup")}">⧉</button>
+          <button class="sm ghost" data-a="del" title="${t("seg.del")}">✕</button>
         </div>
       </div>`
       )
@@ -155,14 +156,17 @@ export function initProgramsView(store, app) {
     renderProgramChart($("profileEdit"), p, { speedMax: sr.max, inclineMax: ir.max });
     const warn = [];
     if (p.segments.some(x => x.speed > sr.max || x.speed < sr.min))
-      warn.push(`prędkość poza zakresem ${sr.min}–${sr.max} km/h zostanie przycięta`);
+      warn.push(t("prog.warnSpeed", { min: sr.min, max: sr.max }));
     if (p.segments.some(x => (x.incline || 0) > ir.max || (x.incline || 0) < ir.min))
-      warn.push(`nachylenie poza zakresem ${ir.min}–${ir.max} zostanie przycięte`);
+      warn.push(t("prog.warnIncl", { min: ir.min, max: ir.max }));
     setHtml(
       $("edInfo"),
-      `Łącznie <b>${fmtTime(programDuration(p))}</b> · ~${fmtNum(programDistance(p), 2)} km · nachylenie: poz. 0–${ir.max} ` +
-        `(poz. ${ir.max} ${describeIncline(ir.max, ir.max, s().settings.inclMaxDeg)})` +
-        (warn.length ? ` · <span style="color:var(--warn)">${warn.join("; ")}</span>` : "")
+      t("prog.info", {
+        time: fmtTime(programDuration(p)),
+        dist: fmtNum(programDistance(p), 2),
+        max: ir.max,
+        pct: describeIncline(ir.max, ir.max, s().settings.inclMaxDeg)
+      }) + (warn.length ? ` · <span style="color:var(--warn)">${warn.join("; ")}</span>` : "")
     );
     if (document.activeElement !== $("edName")) $("edName").value = p.name;
   }
@@ -176,8 +180,8 @@ export function initProgramsView(store, app) {
     let v;
     if (f === "name") v = e.target.value;
     if (f === "dur") {
-      const t = parseTime(e.target.value);
-      v = t > 0 ? t : seg.dur;
+      const sec = parseTime(e.target.value);
+      v = sec > 0 ? sec : seg.dur;
       e.target.value = fmtTime(v);
     }
     if (f === "speed") {
@@ -231,7 +235,7 @@ export function initProgramsView(store, app) {
 
   $("edName").addEventListener("input", e =>
     app.updateProgram(s().editId, p => {
-      p.name = e.target.value || "Bez nazwy";
+      p.name = e.target.value || t("prog.unnamed");
     })
   );
 
@@ -239,27 +243,27 @@ export function initProgramsView(store, app) {
   const msg = text => setText($("ioMsg"), text);
   $("btnExportFile").onclick = () => {
     const json = app.exportPrograms();
-    if (downloadText(json, `programy-bieznia-${today()}.json`)) msg("Pobrano plik.");
+    if (downloadText(json, `${t("file.programs")}-${today()}.json`)) msg(t("io.downloaded"));
     else {
       $("jsonBox").value = json;
-      msg("Pobieranie niedostępne – JSON jest w polu poniżej.");
+      msg(t("io.noDownload"));
     }
   };
   $("btnExportCopy").onclick = async () => {
     $("jsonBox").value = app.exportPrograms();
     try {
       await navigator.clipboard.writeText($("jsonBox").value);
-      msg("Skopiowano do schowka.");
+      msg(t("io.copied"));
     } catch {
       $("jsonBox").select();
-      msg("Zaznaczono – skopiuj ręcznie.");
+      msg(t("io.selected"));
     }
   };
   const doImport = text => {
     try {
-      msg(`Dodano programów: ${app.importPrograms(text)}.`);
+      msg(t("io.addedPrograms", { n: app.importPrograms(text) }));
     } catch (e) {
-      msg(`Błąd importu: ${e.message}`);
+      msg(t("io.importError", { msg: e.message }));
     }
   };
   $("btnImportText").onclick = () => doImport($("jsonBox").value);
