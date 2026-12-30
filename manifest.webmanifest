@@ -1,8 +1,8 @@
 {
-  "name": "Bieżnia Weep EA200C",
+  "name": "Weep EA200C",
   "short_name": "Weep EA200C",
-  "description": "Programy treningowe i sterowanie bieżnią przez Bluetooth (FTMS).",
-  "lang": "pl",
+  "description": "Treadmill workout programs and Bluetooth (FTMS) control – PL, EN, DE, ES.",
+  "lang": "en",
   "id": "./",
   "start_url": "./",
   "scope": "./",
